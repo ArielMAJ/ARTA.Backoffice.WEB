@@ -12,13 +12,19 @@ import { APP_NAME } from "@/lib/about";
 import { type Problem, logIn, readProblem, useSession } from "@/lib/me";
 import { font, useIsWide, useTheme } from "@/lib/theme";
 
-/** Read once, and taken out of the address so that it doesn't come back */
+let taken: Problem | null = null;
+
+/**
+ * Read once, and taken out of the address so that it doesn't come back. The page can be
+ * made more than once while it opens, and has to say the same every time.
+ */
 function takeProblem(): Problem | null {
   const problem = readProblem(window.location.hash);
   if (problem) {
+    taken = problem;
     history.replaceState(history.state, "", window.location.pathname);
   }
-  return problem;
+  return taken;
 }
 
 export default function Login() {

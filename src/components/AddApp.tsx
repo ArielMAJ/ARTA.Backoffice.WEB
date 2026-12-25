@@ -1,10 +1,13 @@
 import { type Href, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import { sayError } from "@/lib/api";
-import { useAddApp } from "@/lib/data";
-import { type NewKeys, SERVICES } from "@/lib/types";
+import { useAddApp, useApps } from "@/lib/data";
+import { type NewKeys, SERVICES, type ServiceName } from "@/lib/types";
 import { NewKeysText } from "./Keys";
+import { NameAndAddress } from "./Logins";
+import { Reveal } from "./motion";
 import { Button, Field, Notice, Row, Sheet, Text, Toggle } from "./ui";
 
 /** Letters, numbers and hyphens, as it goes in settings and addresses */
@@ -41,7 +44,13 @@ export function AddApp({
 function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const [id, setId] = useState("");
-  const [chosen, setChosen] = useState(SERVICES);
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
+  const { services = [] } = useApps().data ?? {};
+  const all = SERVICES.filter((one) => services.includes(one));
+  const [left, setLeft] = useState<ServiceName[]>([]);
+  const chosen = all.filter((one) => !left.includes(one));
+  const hasLogins = chosen.includes("logins");
   const add = useAddApp();
   const clean = id.replace(/-+$/, "");
   const made = add.data;
@@ -65,9 +74,19 @@ function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
             <Button
               kind="main"
               label={t("apps.create")}
-              disabled={!clean || !chosen.length}
+              disabled={
+                !clean ||
+                !chosen.length ||
+                (hasLogins && (!name.trim() || !url.trim()))
+              }
               busy={add.isPending}
-              onPress={() => add.mutate({ id: clean, services: chosen })}
+              onPress={() =>
+                add.mutate({
+                  id: clean,
+                  services: chosen,
+                  ...(hasLogins && { name, url }),
+                })
+              }
             />
           )}
         </Row>
@@ -85,24 +104,31 @@ function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
             value={id}
             onChangeText={(text) => setId(cleanId(text))}
           />
-          {SERVICES.map((service) => (
+          {all.map((service) => (
             <Toggle
               key={service}
               label={t(`services.${service}`)}
               hint={t(`services.${service}Text`)}
               value={chosen.includes(service)}
               onChange={(on) =>
-                setChosen(
-                  SERVICES.filter((one) =>
-                    one === service ? on : chosen.includes(one)
-                  )
+                setLeft(
+                  on
+                    ? left.filter((one) => one !== service)
+                    : [...left, service]
                 )
               }
             />
           ))}
-          <Text kind="small" tone="muted">
-            {t("apps.loginText")}
-          </Text>
+          <Reveal open={hasLogins} gap={12}>
+            <View style={{ gap: 12 }}>
+              <NameAndAddress {...{ name, url, setName, setUrl }} />
+            </View>
+          </Reveal>
+          {!all.includes("logins") && (
+            <Text kind="small" tone="muted">
+              {t("apps.loginText")}
+            </Text>
+          )}
           {add.error && <Notice>{add.error.message}</Notice>}
         </>
       )}

@@ -36,6 +36,17 @@ export class FakeApi {
   };
   credits = 12;
   extra: string[] = [];
+  services = ["credits", "flags", "logins"];
+  logins = {
+    name: "Gestão",
+    url: "https://gestao.test",
+    is_active: true,
+    methods: ["password"],
+    ready: ["password", "arta"],
+    redirects: [] as string[],
+    login_url: "",
+  };
+  changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 
   constructor(private page: Page) {}
 
@@ -74,9 +85,11 @@ export class FakeApi {
         return [
           200,
           {
+            services: this.services,
             unavailable: this.unavailable,
             apps: ["gestao", ...this.extra].map((id) => ({
               id,
+              logins: id === "gestao" ? { ...project, ...this.logins } : null,
               credits: this.unavailable.includes("credits")
                 ? null
                 : { ...project, owners: 1, used_today: 3 },
@@ -86,13 +99,38 @@ export class FakeApi {
         ];
       case "POST /apps":
         this.extra.push(body.id);
-        return [201, { credits: "credits_first", flags: "flags_first" }];
+        return [
+          201,
+          Object.fromEntries(
+            body.services.map((one: string) => [one, `${one}_first`])
+          ),
+        ];
       case "POST /apps/gestao/credits/keys":
         this.keys = [...this.keys, { ...this.keys[0], id: 2 }];
         return [201, { id: 2, key: "credits_second" }];
       case "POST /apps/gestao/credits/keys/1/revoke":
         this.keys = this.keys.filter(({ id }) => id !== 1);
         return [204];
+      case "PUT /apps/gestao/logins":
+        if (!body.url.startsWith("https://")) {
+          return [422, { error: { code: "WRONG_ADDRESS" } }];
+        }
+        this.logins = { ...this.logins, ...body };
+        this.changes = [
+          {
+            what: "methods",
+            detail: "password, arta",
+            by: "Ada Admin",
+            at: DAY,
+          },
+          ...this.changes,
+        ];
+        return [204];
+      case "PUT /apps/gestao/logins/active":
+        this.logins = { ...this.logins, ...body };
+        return [204];
+      case "GET /apps/gestao/logins/changes":
+        return [200, this.changes];
       case "GET /apps/gestao/flags":
         return [200, this.features];
       case "PUT /apps/gestao/flags/emails":

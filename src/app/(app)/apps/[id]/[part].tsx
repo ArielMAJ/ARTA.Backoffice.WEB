@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { CreditsPart } from "@/components/Credits";
 import { FeaturesPart } from "@/components/Features";
 import { KeysPart } from "@/components/Keys";
+import { LoginsPart, StartLogins } from "@/components/Logins";
 import { SkeletonList } from "@/components/Marks";
 import {
   Button,
@@ -18,7 +19,7 @@ import {
 import { useApps } from "@/lib/data";
 import type { App, Apps } from "@/lib/types";
 
-const PARTS = ["features", "credits", "keys"] as const;
+const PARTS = ["logins", "features", "credits", "keys"] as const;
 type Part = (typeof PARTS)[number];
 
 export default function AppPage() {
@@ -27,14 +28,18 @@ export default function AppPage() {
     id: string;
     part: string;
   }>();
-  const part = PARTS.find((one) => one === asked) ?? "features";
   const apps = useApps();
+  const found = apps.data?.apps.find((one) => one.id === id)?.logins;
+  const parts = PARTS.filter(
+    (one) => one !== "logins" || apps.data?.services.includes(one)
+  );
+  const part = PARTS.find((one) => one === asked) ?? "features";
   return (
-    <Screen title={id}>
-      <View style={{ maxWidth: 420 }}>
+    <Screen title={id} subtitle={found?.url}>
+      <View style={{ maxWidth: 520 }}>
         <Choice<Part>
           name={t("apps.parts")}
-          options={PARTS.map((value) => ({
+          options={parts.map((value) => ({
             value,
             label: t(`parts.${value}`),
           }))}
@@ -54,7 +59,7 @@ function PartOf({ id, part, data }: { id: string; part: Part; data: Apps }) {
   const app: App | undefined = data.apps.find((one) => one.id === id);
   if (!app) return <Empty message={t("apps.notHere")} />;
   if (part === "keys") return <KeysPart app={app} />;
-  const service = part === "features" ? "flags" : "credits";
+  const service = part === "features" ? "flags" : part;
   if (data.unavailable.includes(service)) {
     return (
       <Notice tone="late">
@@ -62,9 +67,16 @@ function PartOf({ id, part, data }: { id: string; part: Part; data: Apps }) {
       </Notice>
     );
   }
+  if (part === "logins") {
+    return app.logins ? (
+      <LoginsPart app={id} logins={app.logins} />
+    ) : (
+      <StartLogins app={id} />
+    );
+  }
   if (!app[service]) {
     return (
-      <Empty message={t(`apps.no.${service}`)}>
+      <Empty message={t(`apps.no.${service as "flags" | "credits"}`)}>
         <Text tone="muted">{t("keys.notThere")}</Text>
         <Row>
           <Button

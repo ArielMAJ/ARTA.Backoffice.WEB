@@ -83,12 +83,15 @@
     "credits": "Créditos",
     "creditsText": "Cobra lo que cuesta cada uso, con cantidades gratis y límites.",
     "flags": "Funciones",
-    "flagsText": "Enciende y apaga partes de la aplicación, para todos o para algunos."
+    "flagsText": "Enciende y apaga partes de la aplicación, para todos o para algunos.",
+    "logins": "Logins",
+    "loginsText": "Cuentas y entrada, con contraseña o con la cuenta ARTA."
   },
   "parts": {
     "features": "Funciones",
     "credits": "Créditos",
-    "keys": "Claves"
+    "keys": "Claves",
+    "logins": "Logins"
   },
   "apps": {
     "title": "Aplicaciones",
@@ -112,7 +115,8 @@
     "no": {
       "flags": "Esta aplicación aún no usa funciones.",
       "credits": "Esta aplicación aún no usa créditos."
-    }
+    },
+    "isOff": "Apagada"
   },
   "keys": {
     "once": "Guárdala ahora: no se puede ver de nuevo.",
@@ -206,5 +210,64 @@
     "whoText": "Es un sistema de {{maker}}, hecho por {{author}}.",
     "portfolio": "Portafolio",
     "code": "Código"
+  },
+  "logins": {
+    "isOff": "Apagado: nadie puede entrar en esta aplicación.",
+    "how": "Cómo entran las personas",
+    "methods": {
+      "password": "Correo y contraseña",
+      "arta": "Cuenta ARTA",
+      "google": "Google",
+      "github": "GitHub",
+      "apple": "Apple"
+    },
+    "about": {
+      "password": "Una cuenta que es solo de esta aplicación.",
+      "arta": "Un clic, con la misma cuenta en todas las aplicaciones de ARTA.",
+      "google": "La cuenta que las personas tienen en Google.",
+      "github": "La cuenta que las personas tienen en GitHub.",
+      "apple": "La cuenta que las personas tienen en Apple."
+    },
+    "soon": "Más adelante: {{names}}.",
+    "arta": "Entrar con la cuenta ARTA",
+    "return": "A dónde vuelven las personas",
+    "returnOf": "Dirección {{number}} para volver",
+    "returnTip": "Después de entrar, ARTA envía a la persona aquí con la prueba de quién es. Cualquier otra dirección se rechaza, para que nadie robe un login.",
+    "returnHint": "Exactamente como la usa la aplicación o su servidor. Suele terminar en /login/arta.",
+    "addReturn": "Otra dirección",
+    "removeReturn": "Quitar la dirección {{number}}",
+    "start": "Página que empieza el login sola",
+    "startHint": "Opcional. La persona hace clic en la aplicación dentro de su cuenta ARTA y ya está dentro.",
+    "app": "La aplicación",
+    "name": "Nombre",
+    "nameHint": "Lo que las personas ven al entrar.",
+    "url": "Dirección",
+    "urlHint": "Solo el sitio, como https://app.artadevs.tech. Los enlaces de los correos se abren allí.",
+    "chooseOne": "Elige al menos una forma de entrar.",
+    "notSaved": "Hay cambios sin guardar.",
+    "allSaved": "Todo está guardado.",
+    "undo": "Deshacer",
+    "history": "Últimos cambios",
+    "noHistory": "Nada todavía.",
+    "someone": "Alguien",
+    "byAndWhen": "{{who}}, el {{date}}",
+    "changes": {
+      "created": "Aplicación creada",
+      "methods": "Formas de entrar",
+      "details": "Cambió el nombre o las direcciones",
+      "on": "Encendida",
+      "off": "Apagada",
+      "key_added": "Clave nueva",
+      "key_removed": "Clave anulada"
+    },
+    "stop": "Detener los logins",
+    "stopText": "Nadie entra mientras esté apagado. Las cuentas y la configuración se quedan como están.",
+    "goBack": "Encender los logins otra vez",
+    "turnOff": "Apagar",
+    "turnOn": "Encender",
+    "turnOffNamed": "¿Apagar {{name}}?",
+    "turnOffText": "Quien está usando {{name}} ahora tiene que salir, y nadie entra hasta encenderla otra vez.",
+    "begin": "Esta aplicación todavía no tiene logins",
+    "beginText": "Con ellos, las personas tienen una cuenta en la aplicación o usan la de ARTA."
   }
 }

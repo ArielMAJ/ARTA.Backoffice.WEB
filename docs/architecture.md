@@ -7,7 +7,7 @@ flowchart LR
     api --> credits[ARTA.Credits]
     api --> flags[ARTA.Flags]
     api --> sso[ARTA.SSO]
-    api -->|when to send alerts| notifications[ARTA.Notifications]
+    api -->|when to send alerts| alerts_service[ARTA.Alerts]
     web -.->|link| sso
 ```
 

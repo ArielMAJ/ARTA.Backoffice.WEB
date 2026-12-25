@@ -274,7 +274,7 @@
     "title": "Alertas",
     "text": "Correos sobre cuentas nuevas, y sobre tráfico o errores fuera de lo normal.",
     "to": "Los correos van a {{email}}.",
-    "toNobody": "Nadie recibe estos correos todavía. Escribe la dirección en la configuración ALERTS_TO de ARTA.Notifications.",
+    "toNobody": "Nadie recibe estos correos todavía. Escribe la dirección en la configuración ALERTS_TO de ARTA.Alerts.",
     "accounts": "Cuentas nuevas",
     "soFar_one": "{{count}} cuenta desde el comienzo, de todas las aplicaciones juntas.",
     "soFar_other": "{{count}} cuentas desde el comienzo, de todas las aplicaciones juntas.",
@@ -304,9 +304,12 @@
     "quietHours": "Horas hasta el próximo correo",
     "quietHoursHint": "Sobre el mismo problema en el mismo proyecto.",
     "problems": {
-      "no_token": "Todavía no se puede leer el tráfico. ARTA.Notifications necesita un token de Vercel.",
-      "refused": "Vercel rechazó el token de ARTA.Notifications. Puede haber vencido. Crea otro.",
-      "no_answer": "Vercel no respondió en la última revisión. Lo intenta otra vez en 15 minutos."
+      "no_token": "Todavía no se puede leer el tráfico. ARTA.Alerts necesita un token de Vercel.",
+      "refused": "Vercel rechazó el token de ARTA.Alerts. Puede haber vencido. Crea otro.",
+      "no_answer": "Vercel no respondió en la última revisión. Lo intenta otra vez en 15 minutos.",
+      "no_mail": "Los correos todavía no pueden salir. ARTA.Alerts necesita su clave de ARTA.Notifications.",
+      "mail_refused": "ARTA.Notifications rechazó el último correo. Revisa allí la clave de ARTA.Alerts, y si sus informes pueden ir a tu dirección.",
+      "mail_no_answer": "El último correo no salió. Lo intenta otra vez en 15 minutos."
     }
   }
 }

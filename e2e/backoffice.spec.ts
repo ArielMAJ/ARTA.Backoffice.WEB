@@ -346,6 +346,9 @@ test("says what is missing for the alerts to work", async ({ page, api }) => {
   await page.goto("/alerts");
   await expect(page.getByText("Nobody gets these emails yet")).toBeVisible();
   await expect(page.getByText("needs a Vercel token")).toBeVisible();
+  api.alerts = { ...api.alerts, to: "a@b.co", mail_problem: "mail_refused" };
+  await page.reload();
+  await expect(page.getByText("refused the last email")).toBeVisible();
   api.broken = { status: 503, code: "ALERTS_NOT_SET" };
   await page.reload();
   await expect(page.getByText("The emails aren't set yet")).toBeVisible();

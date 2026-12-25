@@ -32,6 +32,11 @@ export default function AlertsPage() {
                 ? t("alerts.to", { email: found.to })
                 : t("alerts.toNobody")}
             </Notice>
+            {found.to && found.mail_problem && (
+              <Notice tone="late">
+                {t(`alerts.problems.${found.mail_problem}`)}
+              </Notice>
+            )}
             <Rules key={JSON.stringify(rulesOf(found))} found={found} />
           </>
         )}

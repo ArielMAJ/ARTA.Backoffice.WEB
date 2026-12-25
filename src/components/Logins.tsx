@@ -1,0 +1,340 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import {
+  useAddApp,
+  useChangeLogins,
+  useLoginChanges,
+  useTurnLogins,
+} from "@/lib/data";
+import { dateAndTime } from "@/lib/dates";
+import {
+  SOON,
+  type Draft,
+  draftOf,
+  usualReturn,
+  withMethod,
+} from "@/lib/logins";
+import { useTheme } from "@/lib/theme";
+import type { LoginMethod, Logins, NewKeys } from "@/lib/types";
+import { ShowOnce } from "./Keys";
+import { Reveal } from "./motion";
+import {
+  Button,
+  ConfirmSheet,
+  Fetched,
+  Field,
+  Notice,
+  Panel,
+  Row,
+  Text,
+  Toggle,
+} from "./ui";
+
+const ADDRESS = {
+  autoCapitalize: "none",
+  autoCorrect: false,
+  inputMode: "url",
+  spellCheck: false,
+} as const;
+
+/** How people log in to an app, and where they come back to. */
+export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
+  const { t } = useTranslation();
+  const change = useChangeLogins(app);
+  const saved = draftOf(logins);
+  const [draft, setDraft] = useState(saved);
+  const set = (next: Partial<Draft>) => setDraft({ ...draft, ...next });
+  const isChanged = JSON.stringify(draft) !== JSON.stringify(saved);
+  const hasArta = draft.methods.includes("arta");
+  const names = SOON.filter((one) => !logins.ready.includes(one)).map((one) =>
+    t(`logins.methods.${one}`)
+  );
+  return (
+    <>
+      {!logins.is_active && <Notice tone="late">{t("logins.isOff")}</Notice>}
+      <Panel style={{ gap: 18 }}>
+        <View style={{ gap: 6 }}>
+          <Text kind="heading">{t("logins.how")}</Text>
+          {logins.ready.map((method) => (
+            <Toggle
+              key={method}
+              label={t(`logins.methods.${method}`)}
+              hint={t(`logins.about.${method}`)}
+              value={draft.methods.includes(method)}
+              onChange={(on) => setDraft(withMethod(draft, method, on))}
+            />
+          ))}
+          {names.length > 0 && (
+            <Text kind="small" tone="muted">
+              {t("logins.soon", { names: names.join(", ") })}
+            </Text>
+          )}
+        </View>
+        <Reveal open={hasArta} gap={18}>
+          <View style={{ gap: 12 }}>
+            <Text kind="heading">{t("logins.arta")}</Text>
+            <Returns
+              app={draft.url}
+              all={draft.redirects}
+              onChange={(redirects) => set({ redirects })}
+            />
+            <Field
+              label={t("logins.start")}
+              hint={t("logins.startHint")}
+              placeholder={usualReturn(draft.url)}
+              {...ADDRESS}
+              value={draft.login_url}
+              onChangeText={(login_url) => set({ login_url })}
+            />
+          </View>
+        </Reveal>
+        <View style={{ gap: 12 }}>
+          <Text kind="heading">{t("logins.app")}</Text>
+          <Field
+            label={t("logins.name")}
+            hint={t("logins.nameHint")}
+            value={draft.name}
+            onChangeText={(name) => set({ name })}
+          />
+          <Field
+            label={t("logins.url")}
+            hint={t("logins.urlHint")}
+            {...ADDRESS}
+            value={draft.url}
+            onChangeText={(url) => set({ url })}
+          />
+        </View>
+        {change.error && <Notice>{change.error.message}</Notice>}
+        <Row style={{ justifyContent: "flex-end" }} wrap>
+          <Text kind="small" tone="muted" style={{ flex: 1, minWidth: 160 }}>
+            {!draft.methods.length
+              ? t("logins.chooseOne")
+              : isChanged
+                ? t("logins.notSaved")
+                : t("logins.allSaved")}
+          </Text>
+          {isChanged && (
+            <Button
+              label={t("logins.undo")}
+              onPress={() => {
+                setDraft(saved);
+                change.reset();
+              }}
+            />
+          )}
+          <Button
+            kind="main"
+            label={t("common.save")}
+            disabled={!isChanged || !draft.methods.length}
+            busy={change.isPending}
+            onPress={() => change.mutate(draft)}
+          />
+        </Row>
+      </Panel>
+      <History app={app} />
+      <OnAndOff app={app} logins={logins} />
+    </>
+  );
+}
+
+/** One field for each address, as they have to be exactly right. */
+function Returns({
+  app,
+  all,
+  onChange,
+}: {
+  app: string;
+  all: string[];
+  onChange: (all: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const shown = all.length ? all : [""];
+  const put = (at: number, text: string) =>
+    onChange(shown.map((one, index) => (index === at ? text : one)));
+  return (
+    <View style={{ gap: 8 }}>
+      {shown.map((address, at) => (
+        <Row key={at} style={{ alignItems: at ? "center" : "flex-end" }}>
+          <View style={{ flex: 1 }}>
+            <Field
+              label={at ? undefined : t("logins.return")}
+              name={t("logins.returnOf", { number: at + 1 })}
+              tip={
+                at
+                  ? undefined
+                  : { title: t("logins.return"), text: t("logins.returnTip") }
+              }
+              placeholder={usualReturn(app)}
+              {...ADDRESS}
+              value={address}
+              onChangeText={(text) => put(at, text)}
+            />
+          </View>
+          {shown.length > 1 && (
+            <Button
+              iconOnly
+              icon="x"
+              label={t("logins.removeReturn", { number: at + 1 })}
+              onPress={() => onChange(shown.filter((_, index) => index !== at))}
+            />
+          )}
+        </Row>
+      ))}
+      <Text kind="small" tone="muted">
+        {t("logins.returnHint")}
+      </Text>
+      <Row>
+        <Button
+          icon="plus"
+          label={t("logins.addReturn")}
+          disabled={shown.includes("") || shown.length >= 10}
+          onPress={() => onChange([...shown, ""])}
+        />
+      </Row>
+    </View>
+  );
+}
+
+function History({ app }: { app: string }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const changes = useLoginChanges(app);
+  return (
+    <Panel>
+      <Text kind="heading">{t("logins.history")}</Text>
+      <Fetched query={changes}>
+        {(all) =>
+          all.length ? (
+            <View>
+              {all.map(({ what, detail, by, at }, index) => (
+                <View
+                  key={index}
+                  style={{
+                    paddingVertical: 8,
+                    borderTopWidth: index ? 1 : 0,
+                    borderColor: theme.edge,
+                  }}
+                >
+                  <Text>
+                    {t(`logins.changes.${what}`)}
+                    {what === "methods" &&
+                      `: ${detail
+                        .split(", ")
+                        .map((one) => t(`logins.methods.${one as LoginMethod}`))
+                        .join(", ")}`}
+                  </Text>
+                  <Text kind="small" tone="muted">
+                    {t("logins.byAndWhen", {
+                      who: by || t("logins.someone"),
+                      date: dateAndTime(at),
+                    })}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text tone="muted">{t("logins.noHistory")}</Text>
+          )
+        }
+      </Fetched>
+    </Panel>
+  );
+}
+
+function OnAndOff({ app, logins }: { app: string; logins: Logins }) {
+  const { t } = useTranslation();
+  const turn = useTurnLogins(app);
+  const [asking, setAsking] = useState(false);
+  const { is_active: isOn, name } = logins;
+  return (
+    <Panel>
+      <Text kind="heading">{t(isOn ? "logins.stop" : "logins.goBack")}</Text>
+      <Text tone="muted">{t(isOn ? "logins.stopText" : "logins.isOff")}</Text>
+      {turn.error && <Notice>{turn.error.message}</Notice>}
+      <Row>
+        <Button
+          kind={isOn ? "danger" : "main"}
+          label={t(isOn ? "logins.turnOff" : "logins.turnOn")}
+          busy={turn.isPending}
+          onPress={() => (isOn ? setAsking(true) : turn.mutate(true))}
+        />
+      </Row>
+      <ConfirmSheet
+        open={asking}
+        title={t("logins.turnOffNamed", { name })}
+        message={t("logins.turnOffText", { name })}
+        action={t("logins.turnOff")}
+        busy={turn.isPending}
+        onClose={() => setAsking(false)}
+        onConfirm={() =>
+          turn.mutate(false, { onSettled: () => setAsking(false) })
+        }
+      />
+    </Panel>
+  );
+}
+
+/** For an app that is in the other services and not here yet. */
+export function StartLogins({ app }: { app: string }) {
+  const { t } = useTranslation();
+  const add = useAddApp();
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
+  const [made, setMade] = useState<NewKeys | null>(null);
+  return (
+    <Panel>
+      <Text kind="heading">{t("logins.begin")}</Text>
+      <Text tone="muted">{t("logins.beginText")}</Text>
+      <NameAndAddress {...{ name, url, setName, setUrl }} />
+      {add.error && <Notice>{add.error.message}</Notice>}
+      <Row>
+        <Button
+          kind="main"
+          label={t("keys.start")}
+          disabled={!name.trim() || !url.trim()}
+          busy={add.isPending}
+          onPress={() =>
+            add.mutate(
+              { id: app, services: ["logins"], name, url },
+              { onSuccess: setMade }
+            )
+          }
+        />
+      </Row>
+      <ShowOnce title={app} keys={made} onClose={() => setMade(null)} />
+    </Panel>
+  );
+}
+
+export function NameAndAddress({
+  name,
+  url,
+  setName,
+  setUrl,
+}: {
+  name: string;
+  url: string;
+  setName: (name: string) => void;
+  setUrl: (url: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Field
+        label={t("logins.name")}
+        hint={t("logins.nameHint")}
+        value={name}
+        onChangeText={setName}
+      />
+      <Field
+        label={t("logins.url")}
+        hint={t("logins.urlHint")}
+        placeholder="https://app.artadevs.tech"
+        {...ADDRESS}
+        value={url}
+        onChangeText={setUrl}
+      />
+    </>
+  );
+}

@@ -66,8 +66,12 @@ function List({ apps, unavailable }: Apps) {
 function AppRow({ app }: { app: App }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { credits, flags } = app;
+  const { logins, credits, flags } = app;
   const parts = [
+    logins &&
+      (logins.is_active
+        ? logins.methods.map((one) => t(`logins.methods.${one}`)).join(", ")
+        : t("apps.isOff")),
     flags && t("apps.on", { count: flags.on }),
     credits && t("apps.usedToday", { count: credits.used_today }),
     credits && t("apps.owners", { count: credits.owners }),
@@ -77,7 +81,7 @@ function AppRow({ app }: { app: App }) {
       accessibilityRole="link"
       onPress={() =>
         router.navigate(
-          `/apps/${app.id}/${flags ? "features" : "credits"}` as Href
+          `/apps/${app.id}/${logins ? "logins" : flags ? "features" : "credits"}` as Href
         )
       }
       style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}

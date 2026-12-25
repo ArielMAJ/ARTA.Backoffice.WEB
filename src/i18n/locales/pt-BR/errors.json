@@ -13,5 +13,14 @@
   "IN_BOTH_LISTS": "Alguém está nas duas listas. Escolha uma.",
   "BAD_TEXT": "O texto tem um caractere que não pode ser usado.",
   "CONFLICT": "Isto já existe.",
-  "SERVICE_UNAVAILABLE": "O serviço não respondeu. Tente de novo daqui a pouco."
+  "SERVICE_UNAVAILABLE": "O serviço não respondeu. Tente de novo daqui a pouco.",
+  "WRONG_ID": "Use só letras minúsculas, números e hífens no id.",
+  "WRONG_NAME": "Escreva um nome com até 60 caracteres.",
+  "WRONG_ADDRESS": "Escreva só o site, como https://app.artadevs.tech.",
+  "WRONG_LOGINS": "Escolha pelo menos um jeito de entrar.",
+  "WRONG_RETURN": "Confira para onde as pessoas voltam: um endereço completo, como https://app.artadevs.tech/login/arta.",
+  "WRONG_START": "A página que começa o login tem que ficar no endereço do aplicativo.",
+  "TOO_MANY_KEYS": "Este aplicativo já tem 5 chaves. Cancele uma primeiro.",
+  "LAST_KEY": "É a única chave. Crie outra antes de cancelar esta.",
+  "OWN_APP": "Você entra no backoffice com este aplicativo. Esta mudança deixaria todos de fora, então não dá para fazer por aqui."
 }

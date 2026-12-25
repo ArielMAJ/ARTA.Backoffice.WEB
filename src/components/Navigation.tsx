@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, View } from "react-native";
 import { APP_NAME } from "@/lib/about";
+import { useApps } from "@/lib/data";
 import { useLogOut, useSession } from "@/lib/me";
 import { RADIUS, font, useIsWide, useTheme } from "@/lib/theme";
 import { AboutLink } from "./About";
@@ -11,6 +12,12 @@ import { Avatar, Icon, type IconName, Notice, Sheet, Text } from "./ui";
 
 /** On the side of a computer, and on top of a phone. */
 export const Navigation = () => (useIsWide() ? <SideMenu /> : <TopBar />);
+
+/** While the server doesn't take care of the logins, they are in the site of ARTA */
+function useLoginsApart(): boolean {
+  const services = useApps().data?.services;
+  return !!services && !services.includes("logins");
+}
 
 const openLogins = (address: string) => Linking.openURL(`${address}/admin`);
 
@@ -75,6 +82,7 @@ function SideMenu() {
   const { t } = useTranslation();
   const theme = useTheme();
   const path = usePathname();
+  const isApart = useLoginsApart();
   const me = useSession().data?.me;
   return (
     <View
@@ -88,7 +96,7 @@ function SideMenu() {
           current={path === "/" || path.startsWith("/apps")}
           onPress={() => router.navigate("/")}
         />
-        {me && (
+        {me && isApart && (
           <Item
             icon="log-in"
             label={t("nav.logins")}
@@ -157,6 +165,7 @@ function TopBar() {
   const theme = useTheme();
   const me = useSession().data?.me;
   const [open, setOpen] = useState(false);
+  const isApart = useLoginsApart();
   return (
     <View
       style={{
@@ -185,7 +194,7 @@ function TopBar() {
       </Pressable>
       <Sheet open={open} title={t("nav.menu")} onClose={() => setOpen(false)}>
         <Account />
-        {me && (
+        {me && isApart && (
           <Pressable
             accessibilityRole="link"
             onPress={() => openLogins(me.sso_url)}

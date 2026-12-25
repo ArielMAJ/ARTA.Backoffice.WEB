@@ -1,5 +1,5 @@
-export type ServiceName = "credits" | "flags";
-export const SERVICES: ServiceName[] = ["credits", "flags"];
+export type ServiceName = "logins" | "credits" | "flags";
+export const SERVICES: ServiceName[] = ["logins", "credits", "flags"];
 
 export interface Me {
   id: string;
@@ -10,7 +10,6 @@ export interface Me {
 
 export interface Key {
   id: number;
-  created_by: string;
   created_at: string;
 }
 
@@ -21,15 +20,48 @@ interface Project {
   keys: Key[];
 }
 
+export type LoginMethod = "password" | "arta" | "google" | "github" | "apple";
+
+export interface Logins {
+  name: string;
+  url: string;
+  is_active: boolean;
+  methods: LoginMethod[];
+  /** The ones that work, for now */
+  ready: LoginMethod[];
+  /** Where the login with the ARTA account can come back to */
+  redirects: string[];
+  /** The page of the app that begins that login by itself */
+  login_url: string;
+}
+
+export interface LoginChange {
+  what:
+    | "created"
+    | "methods"
+    | "details"
+    | "on"
+    | "off"
+    | "key_added"
+    | "key_removed";
+  detail: string;
+  /** Empty when the account doesn't exist anymore */
+  by: string;
+  at: string;
+}
+
 /** An app, and what each service knows about it. Null when it isn't there */
 export interface App {
   id: string;
+  logins: (Omit<Project, "in_settings"> & Logins) | null;
   credits: (Project & { owners: number; used_today: number }) | null;
   flags: (Project & { flags: number; on: number }) | null;
 }
 
 export interface Apps {
   apps: App[];
+  /** The ones that this backoffice takes care of */
+  services: ServiceName[];
   unavailable: ServiceName[];
 }
 

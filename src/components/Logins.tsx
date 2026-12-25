@@ -15,9 +15,12 @@ import {
   usualReturn,
   withMethod,
 } from "@/lib/logins";
+import { problemOf } from "@/lib/access";
+import { useDraft } from "@/lib/draft";
 import { useTheme } from "@/lib/theme";
 import type { LoginMethod, Logins, NewKeys } from "@/lib/types";
 import { ShowOnce } from "./Keys";
+import { WhoGetsIn } from "./WhoGetsIn";
 import { Reveal } from "./motion";
 import {
   Button,
@@ -43,9 +46,12 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
   const { t } = useTranslation();
   const change = useChangeLogins(app);
   const saved = draftOf(logins);
-  const [draft, setDraft] = useState(saved);
+  const [draft, setDraft] = useDraft(`logins.${app}`, saved);
   const set = (next: Partial<Draft>) => setDraft({ ...draft, ...next });
   const isChanged = JSON.stringify(draft) !== JSON.stringify(saved);
+  const problem = draft.methods.length
+    ? draft.access && problemOf(draft.access)
+    : ("logins.chooseOne" as const);
   const hasArta = draft.methods.includes("arta");
   const names = SOON.filter((one) => !logins.ready.includes(one)).map((one) =>
     t(`logins.methods.${one}`)
@@ -89,6 +95,17 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
             />
           </View>
         </Reveal>
+        {draft.access && (
+          <WhoGetsIn
+            access={draft.access}
+            accounts={logins.accounts ?? 0}
+            online={
+              // One that only asks who the person is keeps its own logins
+              draft.methods.includes("password") ? (logins.online ?? 0) : null
+            }
+            onChange={(access) => set({ access })}
+          />
+        )}
         <View style={{ gap: 12 }}>
           <Text kind="heading">{t("logins.app")}</Text>
           <Field
@@ -108,8 +125,8 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
         {change.error && <Notice>{change.error.message}</Notice>}
         <Row style={{ justifyContent: "flex-end" }} wrap>
           <Text kind="small" tone="muted" style={{ flex: 1, minWidth: 160 }}>
-            {!draft.methods.length
-              ? t("logins.chooseOne")
+            {problem
+              ? t(problem)
               : isChanged
                 ? t("logins.notSaved")
                 : t("logins.allSaved")}
@@ -126,9 +143,11 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
           <Button
             kind="main"
             label={t("common.save")}
-            disabled={!isChanged || !draft.methods.length}
+            disabled={!isChanged || !!problem}
             busy={change.isPending}
-            onPress={() => change.mutate(draft)}
+            onPress={() =>
+              change.mutate(draft, { onSuccess: () => setDraft(saved) })
+            }
           />
         </Row>
       </Panel>

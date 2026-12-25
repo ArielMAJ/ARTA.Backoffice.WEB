@@ -22,6 +22,15 @@ interface Project {
 
 export type LoginMethod = "password" | "arta" | "google" | "github" | "apple";
 
+/** Who can have an account in an app, who can log in, and how many */
+export interface Access {
+  who_registers: "everyone" | "list" | "nobody";
+  who_enters: "everyone" | "list";
+  emails: string[];
+  max_accounts: number | null;
+  max_online: number | null;
+}
+
 export interface Logins {
   name: string;
   url: string;
@@ -33,6 +42,11 @@ export interface Logins {
   redirects: string[];
   /** The page of the app that begins that login by itself */
   login_url: string;
+  /** Missing with an older ARTA.SSO, as the counts */
+  access?: Access;
+  accounts?: number;
+  /** People with a login that works now */
+  online?: number;
 }
 
 export interface LoginChange {
@@ -40,6 +54,7 @@ export interface LoginChange {
     | "created"
     | "methods"
     | "details"
+    | "access"
     | "on"
     | "off"
     | "key_added"

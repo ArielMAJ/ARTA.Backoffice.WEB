@@ -23,5 +23,8 @@
   "TOO_MANY_KEYS": "Este aplicativo já tem 5 chaves. Cancele uma primeiro.",
   "LAST_KEY": "É a única chave. Crie outra antes de cancelar esta.",
   "OWN_APP": "Você entra no backoffice com este aplicativo. Esta mudança deixaria todos de fora, então não dá para fazer por aqui.",
-  "ALERTS_NOT_SET": "Os e-mails ainda não foram configurados. Falta a chave do ARTA.Notifications nas configurações deste backoffice."
+  "ALERTS_NOT_SET": "Os e-mails ainda não foram configurados. Falta a chave do ARTA.Notifications nas configurações deste backoffice.",
+  "PASSWORD_AGAIN": "Escreva sua senha de novo para mudar isto.",
+  "WRONG_EMAILS": "Confira a lista: de 1 a 500 e-mails, todos completos.",
+  "WRONG_LIMITS": "Confira os limites: só números inteiros, até 1.000.000."
 }

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { SkeletonList } from "@/components/Marks";
 import { Navigation } from "@/components/Navigation";
+import { PasswordAgain } from "@/components/PasswordAgain";
 import { Button, Notice } from "@/components/ui";
 import { useSession } from "@/lib/me";
 import { useIsWide, useTheme } from "@/lib/theme";
@@ -41,6 +42,7 @@ function Pages() {
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
+      <PasswordAgain />
     </View>
   );
 }

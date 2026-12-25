@@ -45,7 +45,18 @@ export class FakeApi {
     ready: ["password", "arta"],
     redirects: [] as string[],
     login_url: "",
+    accounts: 12,
+    online: 3,
+    access: {
+      who_registers: "everyone",
+      who_enters: "everyone",
+      emails: [] as string[],
+      max_accounts: null as number | null,
+      max_online: null as number | null,
+    } as unknown,
   };
+  /** The password was written long ago */
+  isOld = false;
   alerts = {
     signups: {
       enabled: true,
@@ -98,6 +109,10 @@ export class FakeApi {
   };
 
   private reply(method: string, path: string, body: any): [number, unknown?] {
+    const isDeep =
+      method !== "GET" && (path === "/apps" || /logins|keys/.test(path));
+    if (this.isOld && isDeep)
+      return [403, { error: { code: "PASSWORD_AGAIN" } }];
     const project = { in_settings: false, keys: this.keys };
     switch (`${method} ${path}`) {
       case "GET /me":

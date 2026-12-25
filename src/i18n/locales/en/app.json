@@ -83,12 +83,15 @@
     "credits": "Credits",
     "creditsText": "Charges what each use costs, with free amounts and limits.",
     "flags": "Features",
-    "flagsText": "Turns parts of the app on and off, for everyone or for some."
+    "flagsText": "Turns parts of the app on and off, for everyone or for some.",
+    "logins": "Logins",
+    "loginsText": "Accounts and login, with a password or the ARTA account."
   },
   "parts": {
     "features": "Features",
     "credits": "Credits",
-    "keys": "Keys"
+    "keys": "Keys",
+    "logins": "Logins"
   },
   "apps": {
     "title": "Apps",
@@ -112,7 +115,8 @@
     "no": {
       "flags": "This app doesn't use features yet.",
       "credits": "This app doesn't use credits yet."
-    }
+    },
+    "isOff": "Turned off"
   },
   "keys": {
     "once": "Save it now: it can't be seen again.",
@@ -206,5 +210,64 @@
     "whoText": "It is a system of {{maker}}, made by {{author}}.",
     "portfolio": "Portfolio",
     "code": "Code"
+  },
+  "logins": {
+    "isOff": "Turned off: nobody can log in to this app.",
+    "how": "How people log in",
+    "methods": {
+      "password": "Email and password",
+      "arta": "ARTA account",
+      "google": "Google",
+      "github": "GitHub",
+      "apple": "Apple"
+    },
+    "about": {
+      "password": "An account that is only of this app.",
+      "arta": "One click, with the same account in every app of ARTA.",
+      "google": "The account that people have in Google.",
+      "github": "The account that people have in GitHub.",
+      "apple": "The account that people have in Apple."
+    },
+    "soon": "Coming later: {{names}}.",
+    "arta": "Login with the ARTA account",
+    "return": "Where people come back to",
+    "returnOf": "Address {{number}} to come back to",
+    "returnTip": "After logging in, ARTA sends the person here with proof of who they are. Any other address is refused, so nobody can steal a login.",
+    "returnHint": "Exactly as the app or its server uses it. It usually ends in /login/arta.",
+    "addReturn": "Another address",
+    "removeReturn": "Remove address {{number}}",
+    "start": "Page that starts the login by itself",
+    "startHint": "Optional. The person clicks on the app in their ARTA account and is already in.",
+    "app": "The app",
+    "name": "Name",
+    "nameHint": "What people see when they log in.",
+    "url": "Address",
+    "urlHint": "Only the site, like https://app.artadevs.tech. The links of the emails open there.",
+    "chooseOne": "Choose at least one way to log in.",
+    "notSaved": "There are changes that aren't saved.",
+    "allSaved": "Everything is saved.",
+    "undo": "Undo",
+    "history": "Last changes",
+    "noHistory": "Nothing yet.",
+    "someone": "Someone",
+    "byAndWhen": "{{who}}, on {{date}}",
+    "changes": {
+      "created": "App created",
+      "methods": "Ways to log in",
+      "details": "Name or addresses changed",
+      "on": "Turned on",
+      "off": "Turned off",
+      "key_added": "New key",
+      "key_removed": "Key revoked"
+    },
+    "stop": "Stop the logins",
+    "stopText": "Nobody gets in while it is off. Accounts and settings stay as they are.",
+    "goBack": "Turn the logins on again",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "turnOffNamed": "Turn off {{name}}?",
+    "turnOffText": "Everyone who is using {{name}} now has to leave, and nobody can log in until it is turned on again.",
+    "begin": "This app doesn't have logins yet",
+    "beginText": "With them, people have an account in the app or use the ARTA one."
   }
 }

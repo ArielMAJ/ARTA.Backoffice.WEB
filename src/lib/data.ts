@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { type Request, call } from "./api";
+import type { Draft } from "./logins";
 import type {
   AllCreditRules,
   Apps,
@@ -15,6 +16,7 @@ import type {
   Feature,
   FeatureRules,
   Key,
+  LoginChange,
   NewKeys,
   Owner,
   OwnerRow,
@@ -24,6 +26,7 @@ import type {
 } from "./types";
 
 const APPS: QueryKey = ["apps"];
+const loginsOf = (app: string): QueryKey => ["logins", app];
 const creditsOf = (app: string): QueryKey => ["credits", app];
 const featuresOf = (app: string): QueryKey => ["features", app];
 const at = (app: string, rest: string) => `/apps/${app}/${rest}`;
@@ -31,7 +34,14 @@ const ownerAt = (app: string, owner: string) =>
   at(app, `credits/owners/${encodeURIComponent(owner)}`);
 
 export const useApps = () =>
-  useQuery({ queryKey: APPS, queryFn: () => call<Apps>("/apps") });
+  useQuery({
+    queryKey: APPS,
+    queryFn: async () => {
+      const apps = await call<Apps>("/apps");
+      // An older server doesn't know the logins
+      return { ...apps, services: apps.services ?? ["credits", "flags"] };
+    },
+  });
 
 export const useFeatures = (app: string) =>
   useQuery({
@@ -98,21 +108,52 @@ function useSend<Input, Output = void>(
 }
 
 export const useAddApp = () =>
-  useSend<{ id: string; services: ServiceName[] }, NewKeys>(
-    (body) => ["/apps", { body }],
-    APPS
-  );
+  useSend<
+    { id: string; services: ServiceName[]; name?: string; url?: string },
+    NewKeys
+  >((body) => ["/apps", { body }], APPS);
 
 export const useAddKey = (app: string, service: ServiceName) =>
   useSend<void, Key & { key: string }>(
     () => [at(app, `${service}/keys`), { method: "POST" }],
-    APPS
+    APPS,
+    loginsOf(app)
   );
 
 export const useRevokeKey = (app: string, service: ServiceName) =>
   useSend<number>(
     (id) => [at(app, `${service}/keys/${id}/revoke`), { method: "POST" }],
-    APPS
+    APPS,
+    loginsOf(app)
+  );
+
+export const useLoginChanges = (app: string) =>
+  useQuery({
+    queryKey: loginsOf(app),
+    queryFn: () => call<LoginChange[]>(at(app, "logins/changes")),
+  });
+
+export const useChangeLogins = (app: string) =>
+  useSend<Draft>(
+    ({ redirects, ...rest }) => [
+      at(app, "logins"),
+      {
+        method: "PUT",
+        body: { ...rest, redirects: redirects.filter((one) => one.trim()) },
+      },
+    ],
+    APPS,
+    loginsOf(app)
+  );
+
+export const useTurnLogins = (app: string) =>
+  useSend<boolean>(
+    (is_active) => [
+      at(app, "logins/active"),
+      { method: "PUT", body: { is_active } },
+    ],
+    APPS,
+    loginsOf(app)
   );
 
 export const useChangeFeature = (app: string) =>

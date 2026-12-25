@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -16,6 +17,7 @@ import { Button, ConfirmSheet, Notice, Panel, Row, Sheet, Text } from "./ui";
 
 /** What the settings of the app are usually called */
 const SETTING = {
+  logins: "ARTA_SSO_API_KEY",
   credits: "ARTA_CREDITS_API_KEY",
   flags: "ARTA_FLAGS_API_KEY",
 };
@@ -43,20 +45,26 @@ export function NewKeysText({ keys }: { keys: NewKeys }) {
   );
 }
 
+/** The logins are never there */
+const isInSettings = (app: App, service: ServiceName): boolean =>
+  service !== "logins" && !!app[service]?.in_settings;
+
 export function KeysPart({ app }: { app: App }) {
-  const unavailable = useApps().data?.unavailable ?? [];
+  const { services = [], unavailable = [] } = useApps().data ?? {};
   // Here, as the panel that asked for it can be replaced by another one
   const [made, setMade] = useState<NewKeys | null>(null);
   return (
     <>
-      {SERVICES.filter((one) => !unavailable.includes(one)).map((service) =>
+      {SERVICES.filter(
+        (one) => services.includes(one) && !unavailable.includes(one)
+      ).map((service) =>
         app[service] ? (
           <ServiceKeys
             key={service}
             app={app.id}
             service={service}
             keys={app[service].keys}
-            isInSettings={app[service].in_settings}
+            isInSettings={isInSettings(app, service)}
             onMade={setMade}
           />
         ) : (
@@ -172,11 +180,14 @@ function NotThere({
           label={t("keys.start")}
           busy={add.isPending}
           onPress={() =>
-            add.mutateAsync({ id: app, services: [service] }).then(
-              onMade,
-              // It is shown above
-              () => undefined
-            )
+            // It needs more than a key
+            service === "logins"
+              ? router.setParams({ part: "logins" })
+              : add.mutateAsync({ id: app, services: [service] }).then(
+                  onMade,
+                  // It is shown above
+                  () => undefined
+                )
           }
         />
       </Row>
@@ -184,7 +195,7 @@ function NotThere({
   );
 }
 
-function ShowOnce({
+export function ShowOnce({
   title,
   keys,
   onClose,

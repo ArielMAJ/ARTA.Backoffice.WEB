@@ -57,13 +57,16 @@ test("says when the login ended, in the next thing that is done", async ({
 test("turns a feature on for some", async ({ page, api }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /gestao/ }).click();
+  await page.getByRole("radio", { name: "Features" }).click();
   await page.getByRole("button", { name: "Change emails" }).click();
   await page.getByRole("switch", { name: "On" }).click();
   await page.getByRole("radio", { name: "Chosen" }).click();
   await page.getByLabel("Always have it").fill("ana@example.com");
   await button(page, "Add").click();
   await button(page, "Save").click();
-  await expect(page.getByText("On for 1 chosen")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Change emails" })
+  ).toContainText("On for 1 chosen");
   expect(api.sent).toEqual([
     {
       method: "PUT",
@@ -84,7 +87,12 @@ test("creates an app, and shows its keys only once", async ({ page, api }) => {
   await button(page, "New app").click();
   await page.getByLabel("Id of the app").fill("Loja São João");
   await expect(page.getByLabel("Id of the app")).toHaveValue("loja-sao-joao");
+  // The logins need more than an id
+  await expect(button(page, "Create app")).toBeDisabled();
+  await page.getByLabel("Name", { exact: true }).fill("Loja São João");
+  await page.getByLabel("Address", { exact: true }).fill("https://loja.test");
   await button(page, "Create app").click();
+  await expect(page.getByText("logins_first")).toBeVisible();
   await expect(page.getByText("credits_first")).toBeVisible();
   await expect(page.getByText("flags_first")).toBeVisible();
   await button(page, "I saved it").click();
@@ -92,19 +100,101 @@ test("creates an app, and shows its keys only once", async ({ page, api }) => {
   await expect(page.getByText("credits_first")).toHaveCount(0);
   expect(api.sent[0].body).toEqual({
     id: "loja-sao-joao",
-    services: ["credits", "flags"],
+    services: ["logins", "credits", "flags"],
+    name: "Loja São João",
+    url: "https://loja.test",
   });
 });
 
 test("changes a key without stopping the app", async ({ page, api }) => {
   await page.goto("/apps/gestao/keys");
-  await button(page, "New key").first().click();
+  await button(page, "New key").nth(1).click();
   await expect(page.getByText("credits_second")).toBeVisible();
   await button(page, "I saved it").click();
-  await button(page, "Revoke").first().click();
+  // The logins come first, with two
+  await button(page, "Revoke").nth(2).click();
   await expect(page.getByText("stops at once")).toBeVisible();
   await button(page, "Revoke").last().click();
   await expect.poll(() => api.keys.map(({ id }) => id)).toEqual([2]);
+});
+
+test("turns the ARTA login on, with the usual address already written", async ({
+  page,
+  api,
+}) => {
+  await page.goto("/");
+  await expect(page.getByText("Email and password")).toBeVisible();
+  await page.getByRole("link", { name: /gestao/ }).click();
+  await expect(button(page, "Save")).toBeDisabled();
+  await page.getByRole("switch", { name: "ARTA account" }).click();
+  const back = page.getByLabel("Address 1 to come back to");
+  await expect(back).toHaveValue("https://gestao.test/login/arta");
+  await button(page, "Another address").click();
+  await page
+    .getByLabel("Address 2 to come back to")
+    .fill("https://api.gestao.test/login/arta");
+  await button(page, "Remove address 1").click();
+  await expect(back).toHaveValue("https://api.gestao.test/login/arta");
+  await button(page, "Save").click();
+  await expect(page.getByText("Everything is saved")).toBeVisible();
+  await expect(page.getByText("Ways to log in: Email and")).toBeVisible();
+  expect(api.sent).toEqual([
+    {
+      method: "PUT",
+      path: "/apps/gestao/logins",
+      body: {
+        name: "Gestão",
+        url: "https://gestao.test",
+        methods: ["password", "arta"],
+        redirects: ["https://api.gestao.test/login/arta"],
+        login_url: "https://gestao.test/login/arta",
+      },
+    },
+  ]);
+});
+
+test("says what is wrong in the logins, and undoes it", async ({
+  page,
+  api,
+}) => {
+  await page.goto("/apps/gestao/logins");
+  await page.getByRole("switch", { name: "Email and password" }).click();
+  await expect(page.getByText("Choose at least one way")).toBeVisible();
+  await expect(button(page, "Save")).toBeDisabled();
+  await button(page, "Undo").click();
+  await page.getByLabel("Address", { exact: true }).fill("gestao.test");
+  await button(page, "Save").click();
+  await expect(page.getByText("Write only the site")).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(page.getByText("Write only the site")).toHaveCount(0);
+  expect(api.logins.url).toBe("https://gestao.test");
+});
+
+test("turns an app off only after asking", async ({ page, api }) => {
+  await page.goto("/apps/gestao/logins");
+  await button(page, "Turn off").click();
+  await expect(page.getByText("nobody can log in until")).toBeVisible();
+  expect(api.logins.is_active).toBe(true);
+  await button(page, "Turn off").last().click();
+  await expect(
+    page.getByText("nobody can log in to this app").first()
+  ).toBeVisible();
+  await button(page, "Turn on").click();
+  await expect(page.getByText("Stop the logins")).toBeVisible();
+  expect(api.logins.is_active).toBe(true);
+});
+
+test("an older server leaves the logins in the site of ARTA", async ({
+  page,
+  api,
+  isMobile,
+}) => {
+  api.services = ["credits", "flags"];
+  await page.goto("/apps/gestao/features");
+  await expect(page.getByText("emails")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Logins" })).toHaveCount(0);
+  if (isMobile) await button(page, "Menu").click();
+  await expect(page.getByRole("link", { name: "Logins" })).toBeVisible();
 });
 
 test("changes the rules of the credits", async ({ page, api }) => {
@@ -163,7 +253,14 @@ test.describe("Portuguese, in the dark", () => {
   test("fits in the smallest phone", async ({ page, api }) => {
     expect(api.isIn).toBe(true);
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const path of ["", "features", "credits", "keys", "credits/7"]) {
+    for (const path of [
+      "",
+      "logins",
+      "features",
+      "credits",
+      "keys",
+      "credits/7",
+    ]) {
       await page.goto(path && `/apps/gestao/${path}`);
       await expect(page.getByRole("heading")).toBeVisible();
       await page.waitForLoadState("networkidle");

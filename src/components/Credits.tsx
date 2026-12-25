@@ -1,0 +1,268 @@
+import { type Href, router } from "expo-router";
+import { useDeferredValue, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Pressable, View } from "react-native";
+import { useChangeRules, useCreditRules, useOwners } from "@/lib/data";
+import { dateAndTime } from "@/lib/dates";
+import { number, readAmount } from "@/lib/numbers";
+import { useTheme } from "@/lib/theme";
+import type { CreditRules } from "@/lib/types";
+import { Amount, Amounts, amountOf, written } from "./Amounts";
+import { SkeletonList, aligned } from "./Marks";
+import { UsagePanel } from "./Usage";
+import {
+  Button,
+  Choice,
+  Fetched,
+  Field,
+  Icon,
+  Notice,
+  Panel,
+  Row,
+  Text,
+} from "./ui";
+
+export function CreditsPart({ app }: { app: string }) {
+  return (
+    <>
+      <UsagePanel app={app} />
+      <OwnersPanel app={app} />
+      <RulesPanel app={app} />
+    </>
+  );
+}
+
+function RulesPanel({ app }: { app: string }) {
+  const { t } = useTranslation();
+  const rules = useCreditRules(app);
+  return (
+    <Panel>
+      <Text kind="heading">{t("credits.rules")}</Text>
+      <Text tone="muted">{t("credits.rulesText")}</Text>
+      <Fetched query={rules} placeholder={<SkeletonList rows={3} />}>
+        {({ used_today, defaults: _, ...saved }) => (
+          <>
+            <Text>{t("credits.usedToday", { count: used_today })}</Text>
+            <RulesForm key={JSON.stringify(saved)} app={app} rules={saved} />
+          </>
+        )}
+      </Fetched>
+    </Panel>
+  );
+}
+
+const ACTION = /^[a-z][a-z0-9_-]{0,39}$/;
+
+function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
+  const { t } = useTranslation();
+  const [starting, setStarting] = useState(written(rules.starting_credits));
+  const [allowance, setAllowance] = useState(written(rules.allowance));
+  const [period, setPeriod] = useState(rules.allowance_period);
+  const [ownerLimit, setOwnerLimit] = useState(
+    written(rules.owner_daily_limit)
+  );
+  const [allLimit, setAllLimit] = useState(written(rules.project_daily_limit));
+  const [prices, setPrices] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      Object.entries(rules.prices).map(([name, price]) => [name, `${price}`])
+    )
+  );
+  const [action, setAction] = useState("");
+  const save = useChangeRules(app);
+  const texts = [
+    starting,
+    allowance,
+    ownerLimit,
+    allLimit,
+    ...Object.values(prices),
+  ];
+  const next: CreditRules = {
+    starting_credits: amountOf(starting),
+    allowance: amountOf(allowance),
+    allowance_period: period,
+    owner_daily_limit: readAmount(ownerLimit) ?? null,
+    project_daily_limit: readAmount(allLimit) ?? null,
+    prices: Object.fromEntries(
+      Object.entries(prices).map(([name, price]) => [name, amountOf(price)])
+    ),
+  };
+  const isWrong = texts.some((text) => readAmount(text) === undefined);
+  const isSame = JSON.stringify(sorted(next)) === JSON.stringify(sorted(rules));
+  return (
+    <View style={{ gap: 14 }}>
+      <Amounts>
+        <Amount
+          label={t("credits.starting")}
+          hint={t("credits.startingHint")}
+          value={starting}
+          onChange={setStarting}
+        />
+        <Amount
+          label={t("credits.allowance")}
+          hint={t("credits.allowanceHint")}
+          value={allowance}
+          onChange={setAllowance}
+        />
+      </Amounts>
+      <View style={{ maxWidth: 360 }}>
+        <Choice
+          label={t("credits.period")}
+          options={(["day", "month"] as const).map((value) => ({
+            value,
+            label: t(`credits.periods.${value}`),
+          }))}
+          value={period}
+          onChange={setPeriod}
+        />
+      </View>
+      <Amounts>
+        <Amount
+          label={t("credits.ownerLimit")}
+          hint={t("credits.noLimitHint")}
+          value={ownerLimit}
+          onChange={setOwnerLimit}
+        />
+        <Amount
+          label={t("credits.allLimit")}
+          hint={t("credits.allLimitHint")}
+          value={allLimit}
+          onChange={setAllLimit}
+        />
+      </Amounts>
+      <View>
+        <Text kind="strong">{t("credits.prices")}</Text>
+        <Text kind="small" tone="muted">
+          {t("credits.pricesHint")}
+        </Text>
+      </View>
+      <Amounts>
+        {Object.entries(prices).map(([name, price]) => (
+          <Amount
+            key={name}
+            label={name}
+            value={price}
+            onChange={(value) => setPrices({ ...prices, [name]: value })}
+          />
+        ))}
+      </Amounts>
+      <Row style={{ alignItems: "flex-end" }}>
+        <View style={{ flex: 1, maxWidth: 260 }}>
+          <Field
+            label={t("credits.action")}
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={action}
+            onChangeText={(text) =>
+              setAction(text.toLowerCase().replace(/[^a-z0-9_-]/g, "-"))
+            }
+          />
+        </View>
+        <Button
+          icon="plus"
+          label={t("common.add")}
+          disabled={!ACTION.test(action) || action in prices}
+          onPress={() => {
+            setPrices({ ...prices, [action]: "1" });
+            setAction("");
+          }}
+        />
+      </Row>
+      {save.error && <Notice>{save.error.message}</Notice>}
+      <Row>
+        <Button
+          kind="main"
+          label={t("common.save")}
+          disabled={isWrong || isSame}
+          busy={save.isPending}
+          onPress={() => save.mutate(next)}
+        />
+      </Row>
+    </View>
+  );
+}
+
+/** In the same order, to compare them */
+const sorted = ({ prices, ...rules }: CreditRules) => [
+  Object.entries(rules).sort(),
+  Object.entries(prices).sort(),
+];
+
+function OwnersPanel({ app }: { app: string }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const [search, setSearch] = useState("");
+  const owners = useOwners(app, useDeferredValue(search.trim()));
+  return (
+    <Panel>
+      <Text kind="heading">{t("credits.owners")}</Text>
+      <Text tone="muted">{t("credits.ownersText")}</Text>
+      <View style={{ maxWidth: 380 }}>
+        <Field
+          name={t("credits.search")}
+          placeholder={t("credits.search")}
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={search}
+          onChangeText={setSearch}
+        />
+      </View>
+      <Fetched query={owners} placeholder={<SkeletonList rows={3} />}>
+        {({ pages }) =>
+          pages[0].length ? (
+            <View>
+              {pages.flat().map((owner) => (
+                <Pressable
+                  key={owner.id}
+                  accessibilityRole="link"
+                  onPress={() =>
+                    router.navigate(
+                      `/apps/${app}/credits/${encodeURIComponent(owner.id)}` as Href
+                    )
+                  }
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                    paddingVertical: 10,
+                    borderTopWidth: 1,
+                    borderColor: theme.edge,
+                    opacity: pressed ? 0.7 : 1,
+                  })}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text kind="strong" numberOfLines={1}>
+                      {owner.id}
+                    </Text>
+                    <Text kind="small" tone="muted">
+                      {owner.last_used_at
+                        ? t("credits.used", {
+                            count: owner.used,
+                            date: dateAndTime(owner.last_used_at),
+                          })
+                        : t("credits.neverUsed")}
+                    </Text>
+                  </View>
+                  <Text kind="figure" style={aligned}>
+                    {number(owner.credits)}
+                  </Text>
+                  <Icon name="chevron-right" color={theme.muted} />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <Text tone="muted">{t("credits.nobody")}</Text>
+          )
+        }
+      </Fetched>
+      {owners.hasNextPage && (
+        <Row>
+          <Button
+            label={t("common.showMore")}
+            busy={owners.isFetchingNextPage}
+            onPress={() => owners.fetchNextPage()}
+          />
+        </Row>
+      )}
+    </Panel>
+  );
+}

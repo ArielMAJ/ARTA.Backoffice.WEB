@@ -1,0 +1,115 @@
+export type ServiceName = "credits" | "flags";
+export const SERVICES: ServiceName[] = ["credits", "flags"];
+
+export interface Me {
+  id: string;
+  name: string;
+  /** Where the apps that use the ARTA account are changed */
+  sso_url: string;
+}
+
+export interface Key {
+  id: number;
+  created_by: string;
+  created_at: string;
+}
+
+interface Project {
+  id: string;
+  /** Its first keys are in the settings of the service, and can't be changed here */
+  in_settings: boolean;
+  keys: Key[];
+}
+
+/** An app, and what each service knows about it. Null when it isn't there */
+export interface App {
+  id: string;
+  credits: (Project & { owners: number; used_today: number }) | null;
+  flags: (Project & { flags: number; on: number }) | null;
+}
+
+export interface Apps {
+  apps: App[];
+  unavailable: ServiceName[];
+}
+
+/** The keys that were made. The ones of a service that failed are missing */
+export type NewKeys = Partial<Record<ServiceName, string>> & {
+  problem?: string;
+  missing?: ServiceName;
+};
+
+export interface FeatureRules {
+  enabled: boolean;
+  rollout: "everyone" | "percentage" | "users";
+  percentage: number;
+  users: string[];
+  excluded_users: string[];
+}
+
+export interface Feature extends FeatureRules {
+  key: string;
+  changed_by: string;
+  changed_at: string;
+}
+
+export interface CreditRules {
+  starting_credits: number;
+  allowance: number;
+  allowance_period: "day" | "month";
+  owner_daily_limit: number | null;
+  project_daily_limit: number | null;
+  prices: Record<string, number>;
+}
+
+export interface AllCreditRules extends CreditRules {
+  defaults: CreditRules;
+  used_today: number;
+}
+
+export interface UsageDay {
+  day: string;
+  action: string;
+  uses: number;
+  credits: number;
+  cost_usd: number;
+}
+
+export interface Usage {
+  days: UsageDay[];
+  /** Uses whose cost the app didn't say */
+  without_cost: number;
+}
+
+export interface OwnerRow {
+  id: string;
+  credits: number;
+  used: number;
+  last_used_at: string | null;
+}
+
+export interface OwnerRules {
+  allowance: number | null;
+  daily_limit: number | null;
+  unlimited: boolean;
+}
+
+export interface CreditLine {
+  id: number;
+  amount: number;
+  allowance: number;
+  reason: "welcome" | "gift" | "use" | "refund";
+  action: string | null;
+  created_at: string;
+}
+
+export interface Owner {
+  id: string;
+  credits: number;
+  allowance: number;
+  allowance_left: number;
+  used_today: number;
+  unlimited: boolean;
+  own_rules: OwnerRules;
+  history: CreditLine[];
+}

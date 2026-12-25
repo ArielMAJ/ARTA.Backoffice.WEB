@@ -1,0 +1,17 @@
+{
+  "OFFLINE": "No connection. Check the internet and try again.",
+  "UNEXPECTED": "Something went wrong. Try again.",
+  "BAD_REQUEST": "This request is not valid.",
+  "NOT_LOGGED_IN": "Log in to continue.",
+  "REPLACED": "You logged in somewhere else.",
+  "NOT_FOUND": "This doesn't exist anymore, or you don't have access.",
+  "FORBIDDEN": "Your access doesn't allow this.",
+  "TOO_MANY_REQUESTS": "Too many tries. Wait {{count}} {{unit}}.",
+  "TOO_LARGE": "This is too large.",
+  "UNAVAILABLE": "This is not available now. Try again soon.",
+  "WRONG_INPUT": "Check the fields.",
+  "IN_BOTH_LISTS": "Someone is in the two lists. Choose one.",
+  "BAD_TEXT": "The text has a character that can't be used.",
+  "CONFLICT": "This already exists.",
+  "SERVICE_UNAVAILABLE": "The service didn't answer. Try again soon."
+}

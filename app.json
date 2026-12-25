@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "ARTA Backoffice",
+    "slug": "arta-backoffice",
+    "scheme": "artabackoffice",
+    "version": "0.1.0",
+    "platforms": [
+      "web"
+    ],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

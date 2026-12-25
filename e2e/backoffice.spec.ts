@@ -1,0 +1,183 @@
+import { type Page, expect, test as base } from "@playwright/test";
+import { FakeApi } from "./api";
+
+const test = base.extend<{ api: FakeApi }>({
+  api: async ({ page }, use) => {
+    const api = new FakeApi(page);
+    await api.start();
+    await use(api);
+  },
+});
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+
+test("asks for the login, and comes back to the same page", async ({
+  page,
+  api,
+}) => {
+  api.isIn = false;
+  await page.goto("/apps/gestao/credits");
+  await expect(page).toHaveURL(/\/login\?from=/);
+  const asked = page.waitForRequest((one) => one.url().includes(":3000/login"));
+  await button(page, "Continue with ARTA").click();
+  const address = new URL((await asked).url());
+  expect(address.searchParams.get("return_to")).toBe("/apps/gestao/credits");
+});
+
+test("who isn't in the list sees their id", async ({ page, api }) => {
+  api.isIn = false;
+  await page.goto("/login#problem=NOT_ADMIN&id=abc-123");
+  await expect(page.getByText("isn't in the list")).toBeVisible();
+  await expect(page.getByText("abc-123")).toBeVisible();
+  expect(page.url()).not.toContain("problem");
+});
+
+test("nothing written in the address runs", async ({ page, api }) => {
+  api.isIn = false;
+  const refused: string[] = [];
+  page.on("dialog", (dialog) => refused.push(dialog.message()));
+  await page.goto("/login#problem=NOT_ADMIN&id=<img src=x onerror=alert(1)>");
+  await expect(page.getByText("<img src=x")).toBeVisible();
+  expect(refused).toEqual([]);
+});
+
+test("says when the login ended, in the next thing that is done", async ({
+  page,
+  api,
+}) => {
+  await page.goto("/apps/gestao/features");
+  await page.getByRole("button", { name: "Change emails" }).click();
+  await page.getByRole("switch", { name: "On" }).click();
+  api.broken = { status: 401, code: "REPLACED" };
+  await button(page, "Save").click();
+  await expect(page.getByText("You logged in somewhere else")).toBeVisible();
+});
+
+test("turns a feature on for some", async ({ page, api }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /gestao/ }).click();
+  await page.getByRole("button", { name: "Change emails" }).click();
+  await page.getByRole("switch", { name: "On" }).click();
+  await page.getByRole("radio", { name: "Chosen" }).click();
+  await page.getByLabel("Always have it").fill("ana@example.com");
+  await button(page, "Add").click();
+  await button(page, "Save").click();
+  await expect(page.getByText("On for 1 chosen")).toBeVisible();
+  expect(api.sent).toEqual([
+    {
+      method: "PUT",
+      path: "/apps/gestao/flags/emails",
+      body: {
+        enabled: true,
+        rollout: "users",
+        percentage: 0,
+        users: ["ana@example.com"],
+        excluded_users: [],
+      },
+    },
+  ]);
+});
+
+test("creates an app, and shows its keys only once", async ({ page, api }) => {
+  await page.goto("/");
+  await button(page, "New app").click();
+  await page.getByLabel("Id of the app").fill("Loja São João");
+  await expect(page.getByLabel("Id of the app")).toHaveValue("loja-sao-joao");
+  await button(page, "Create app").click();
+  await expect(page.getByText("credits_first")).toBeVisible();
+  await expect(page.getByText("flags_first")).toBeVisible();
+  await button(page, "I saved it").click();
+  await expect(page).toHaveURL(/\/apps\/loja-sao-joao\/keys/);
+  await expect(page.getByText("credits_first")).toHaveCount(0);
+  expect(api.sent[0].body).toEqual({
+    id: "loja-sao-joao",
+    services: ["credits", "flags"],
+  });
+});
+
+test("changes a key without stopping the app", async ({ page, api }) => {
+  await page.goto("/apps/gestao/keys");
+  await button(page, "New key").first().click();
+  await expect(page.getByText("credits_second")).toBeVisible();
+  await button(page, "I saved it").click();
+  await button(page, "Revoke").first().click();
+  await expect(page.getByText("stops at once")).toBeVisible();
+  await button(page, "Revoke").last().click();
+  await expect.poll(() => api.keys.map(({ id }) => id)).toEqual([2]);
+});
+
+test("changes the rules of the credits", async ({ page, api }) => {
+  await page.goto("/apps/gestao/credits");
+  await expect(page.getByText("$0.01").first()).toBeVisible();
+  await expect(button(page, "Save")).toBeDisabled();
+  await page.getByLabel("Most in a day, everyone together").fill("1e5");
+  await expect(page.getByText("Use only a whole number")).toBeVisible();
+  await expect(button(page, "Save")).toBeDisabled();
+  await page.getByLabel("Most in a day, everyone together").fill("200");
+  await page.getByLabel("photo").fill("3");
+  await button(page, "Save").click();
+  await expect.poll(() => api.rules.project_daily_limit).toBe(200);
+  expect(api.rules.prices).toEqual({ photo: 3, text: 1 });
+  expect(api.rules.owner_daily_limit).toBeNull();
+});
+
+test("gives credits, and can't take more than there are", async ({
+  page,
+  api,
+}) => {
+  await page.goto("/apps/gestao/credits");
+  await page.getByRole("link", { name: /^7/ }).click();
+  await expect(page.getByText("12 credits")).toBeVisible();
+  // One of the free ones and one of the others
+  await expect(page.getByText("-2")).toBeVisible();
+  await button(page, "Give").click();
+  await expect(page.getByText("62 credits")).toBeVisible();
+  await page.getByLabel("Amount").fill("63");
+  await button(page, "Take back").click();
+  await expect(page.getByText("doesn't have that many")).toBeVisible();
+  expect(api.credits).toBe(62);
+  await button(page, "Back").click();
+  await expect(page).toHaveURL(/\/apps\/gestao\/credits$/);
+});
+
+test("one service down doesn't stop the others", async ({ page, api }) => {
+  api.unavailable = ["credits"];
+  await page.goto("/apps/gestao/credits");
+  await expect(page.getByText("can't be reached now")).toBeVisible();
+  await page.getByRole("radio", { name: "Features" }).click();
+  await expect(page.getByText("emails")).toBeVisible();
+});
+
+test("logging out ends here and there", async ({ page, api, isMobile }) => {
+  await page.goto("/apps/gestao/keys");
+  if (isMobile) await button(page, "Menu").click();
+  await button(page, "Log out").click();
+  await expect(page).toHaveURL(/\/login$/);
+  expect(api.isIn).toBe(false);
+});
+
+test.describe("Portuguese, in the dark", () => {
+  test.use({ locale: "pt-BR", colorScheme: "dark" });
+
+  test("fits in the smallest phone", async ({ page, api }) => {
+    expect(api.isIn).toBe(true);
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const path of ["", "features", "credits", "keys", "credits/7"]) {
+      await page.goto(path && `/apps/gestao/${path}`);
+      await expect(page.getByRole("heading")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const outside = await page.evaluate(
+        () =>
+          [...document.querySelectorAll("#root *")].filter(
+            (one) => one.getBoundingClientRect().right > innerWidth + 1
+          ).length
+      );
+      expect([path, outside]).toEqual([path, 0]);
+    }
+    const ground = await page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor
+    );
+    expect(ground).toBe("rgb(16, 21, 27)");
+  });
+});

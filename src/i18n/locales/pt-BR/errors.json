@@ -1,0 +1,17 @@
+{
+  "OFFLINE": "Sem conexão. Confira a internet e tente de novo.",
+  "UNEXPECTED": "Algo deu errado. Tente de novo.",
+  "BAD_REQUEST": "Este pedido não é válido.",
+  "NOT_LOGGED_IN": "Entre para continuar.",
+  "REPLACED": "Você entrou em outro lugar.",
+  "NOT_FOUND": "Isto não existe mais, ou você não tem acesso.",
+  "FORBIDDEN": "Seu acesso não permite isto.",
+  "TOO_MANY_REQUESTS": "Muitas tentativas. Espere {{count}} {{unit}}.",
+  "TOO_LARGE": "Isto é grande demais.",
+  "UNAVAILABLE": "Isto não está disponível agora. Tente de novo daqui a pouco.",
+  "WRONG_INPUT": "Confira os campos.",
+  "IN_BOTH_LISTS": "Alguém está nas duas listas. Escolha uma.",
+  "BAD_TEXT": "O texto tem um caractere que não pode ser usado.",
+  "CONFLICT": "Isto já existe.",
+  "SERVICE_UNAVAILABLE": "O serviço não respondeu. Tente de novo daqui a pouco."
+}

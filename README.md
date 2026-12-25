@@ -1,0 +1,34 @@
+# ARTA.Backoffice.WEB
+
+One site to take care of every app of ARTA: turn features on and off, change credits, prices and limits, see how much each app uses and what it really costs, and create apps and their keys.
+
+It is made with React Native (Expo) for browsers, and needs [ARTA.Backoffice.API](https://github.com/ArielMAJ/ARTA.Backoffice.API), which talks to [ARTA.Credits](https://github.com/ArielMAJ/ARTA.Credits) and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags). The apps that use the ARTA account to log in are changed in the page of [ARTA.SSO](https://github.com/ArielMAJ/ARTA.SSO), which the menu opens.
+
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
+## Start
+
+```bash
+docker compose up --build   # http://localhost:5173, with the API in http://localhost:3000
+```
+
+To change it: `npm install` and `npm run web`. The address of the API is in `EXPO_PUBLIC_API_URL`, the only setting (see [.env.example](.env.example)), and becomes part of the built files.
+
+## Tests
+
+```bash
+npm run typecheck && npm test && npm run format
+cd e2e && npm install && npx playwright test   # with the site of docker compose
+```
+
+The browser tests play the API themselves, so nothing else has to run.
+
+## Good to know
+
+- **Languages:** English, Portuguese and Spanish. The texts are in `src/i18n/locales`, and the tests find the ones that are missing. Names of features and uses are the ones in the code of each app.
+- **Login:** it is in a cookie that this code can't read. The API decides who gets in.
+- **Keys** are shown once, and never stay in the browser.
+
+## Releases
+
+Branches go to `dev`, and `release/x.y.z` goes from `dev` to `main`, which is production. The version is in `package.json` and `app.json`. The API goes first when both change.

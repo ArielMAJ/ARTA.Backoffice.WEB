@@ -22,5 +22,6 @@
   "WRONG_START": "The page that starts the login has to be in the address of the app.",
   "TOO_MANY_KEYS": "This app already has 5 keys. Revoke one first.",
   "LAST_KEY": "It is the only key. Make another one before revoking it.",
-  "OWN_APP": "You log in to the backoffice with this app. This change would lock everyone out, so it can't be made here."
+  "OWN_APP": "You log in to the backoffice with this app. This change would lock everyone out, so it can't be made here.",
+  "ALERTS_NOT_SET": "The emails aren't set yet. The key of ARTA.Notifications is missing in the settings of this backoffice."
 }

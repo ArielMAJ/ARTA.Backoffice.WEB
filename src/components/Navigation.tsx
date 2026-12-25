@@ -78,6 +78,39 @@ function Item({
   );
 }
 
+/** The same, in the menu of a phone */
+function SheetLink({
+  icon,
+  label,
+  leaves,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  leaves?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        minHeight: 44,
+      }}
+    >
+      <Icon name={icon} size={18} />
+      <Text kind="strong" style={{ flex: 1 }}>
+        {label}
+      </Text>
+      {leaves && <Icon name="external-link" size={14} color={theme.muted} />}
+    </Pressable>
+  );
+}
+
 function SideMenu() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -95,6 +128,12 @@ function SideMenu() {
           label={t("nav.apps")}
           current={path === "/" || path.startsWith("/apps")}
           onPress={() => router.navigate("/")}
+        />
+        <Item
+          icon="bell"
+          label={t("alerts.title")}
+          current={path === "/alerts"}
+          onPress={() => router.navigate("/alerts")}
         />
         {me && isApart && (
           <Item
@@ -194,23 +233,21 @@ function TopBar() {
       </Pressable>
       <Sheet open={open} title={t("nav.menu")} onClose={() => setOpen(false)}>
         <Account />
+        <SheetLink
+          icon="bell"
+          label={t("alerts.title")}
+          onPress={() => {
+            setOpen(false);
+            router.navigate("/alerts");
+          }}
+        />
         {me && isApart && (
-          <Pressable
-            accessibilityRole="link"
+          <SheetLink
+            icon="log-in"
+            label={t("nav.logins")}
+            leaves
             onPress={() => openLogins(me.sso_url)}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 10,
-              minHeight: 44,
-            }}
-          >
-            <Icon name="log-in" size={18} />
-            <Text kind="strong" style={{ flex: 1 }}>
-              {t("nav.logins")}
-            </Text>
-            <Icon name="external-link" size={14} color={theme.muted} />
-          </Pressable>
+          />
         )}
         <Preferences />
         <AboutLink />

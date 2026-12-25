@@ -7,6 +7,7 @@ flowchart LR
     api --> credits[ARTA.Credits]
     api --> flags[ARTA.Flags]
     api --> sso[ARTA.SSO]
+    api -->|when to send alerts| notifications[ARTA.Notifications]
     web -.->|link| sso
 ```
 
@@ -15,6 +16,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     login["/login"] --> apps["/ every app"]
+    apps --- alerts["/alerts<br>emails about new accounts, traffic and errors"]
     apps --> features["/apps/id/features"]
     apps --> credits["/apps/id/credits<br>use, cost, accounts, rules"]
     apps --> keys["/apps/id/keys"]

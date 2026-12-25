@@ -145,3 +145,40 @@ export interface Owner {
   own_rules: OwnerRules;
   history: CreditLine[];
 }
+
+export interface SignupRules {
+  enabled: boolean;
+  /** One email for each account until this one */
+  each_until: number;
+  /** Then one for this many, until the next one */
+  batch: number;
+  batch_until: number;
+  /** And then one for this many, until the last account that is told */
+  later_batch: number;
+  stop_at: number;
+}
+
+export interface SpikeRules {
+  traffic: boolean;
+  traffic_times: number;
+  traffic_minimum: number;
+  errors: boolean;
+  errors_percent: number;
+  errors_minimum: number;
+  quiet_hours: number;
+}
+
+export interface AlertRules {
+  signups: SignupRules;
+  spikes: SpikeRules;
+}
+
+export interface Alerts extends AlertRules {
+  /** Who gets the emails. Empty while nobody does */
+  to: string;
+  signups_so_far: number;
+  signups_waiting: number;
+  checked_at: string | null;
+  /** Why the traffic can't be read */
+  problem: "no_token" | "refused" | "no_answer" | null;
+}

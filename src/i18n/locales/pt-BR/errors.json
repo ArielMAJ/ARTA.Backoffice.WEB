@@ -22,5 +22,6 @@
   "WRONG_START": "A página que começa o login tem que ficar no endereço do aplicativo.",
   "TOO_MANY_KEYS": "Este aplicativo já tem 5 chaves. Cancele uma primeiro.",
   "LAST_KEY": "É a única chave. Crie outra antes de cancelar esta.",
-  "OWN_APP": "Você entra no backoffice com este aplicativo. Esta mudança deixaria todos de fora, então não dá para fazer por aqui."
+  "OWN_APP": "Você entra no backoffice com este aplicativo. Esta mudança deixaria todos de fora, então não dá para fazer por aqui.",
+  "ALERTS_NOT_SET": "Os e-mails ainda não foram configurados. Falta a chave do ARTA.Notifications nas configurações deste backoffice."
 }

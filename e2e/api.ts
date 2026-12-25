@@ -46,6 +46,30 @@ export class FakeApi {
     redirects: [] as string[],
     login_url: "",
   };
+  alerts = {
+    signups: {
+      enabled: true,
+      each_until: 20,
+      batch: 10,
+      batch_until: 100,
+      later_batch: 25,
+      stop_at: 200,
+    },
+    spikes: {
+      traffic: true,
+      traffic_times: 5,
+      traffic_minimum: 300,
+      errors: true,
+      errors_percent: 5,
+      errors_minimum: 10,
+      quiet_hours: 3,
+    },
+    to: "owner@example.com",
+    signups_so_far: 27,
+    signups_waiting: 7,
+    checked_at: DAY as string | null,
+    problem: null as string | null,
+  };
   changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 
   constructor(private page: Page) {}
@@ -131,6 +155,11 @@ export class FakeApi {
         return [204];
       case "GET /apps/gestao/logins/changes":
         return [200, this.changes];
+      case "GET /alerts":
+        return [200, this.alerts];
+      case "PUT /alerts":
+        this.alerts = { ...this.alerts, ...body };
+        return [200, this.alerts];
       case "GET /apps/gestao/flags":
         return [200, this.features];
       case "PUT /apps/gestao/flags/emails":

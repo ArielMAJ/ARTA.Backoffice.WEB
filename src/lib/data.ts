@@ -10,6 +10,8 @@ import {
 import { type Request, call } from "./api";
 import type { Draft } from "./logins";
 import type {
+  AlertRules,
+  Alerts,
   AllCreditRules,
   Apps,
   CreditRules,
@@ -26,6 +28,7 @@ import type {
 } from "./types";
 
 const APPS: QueryKey = ["apps"];
+const ALERTS: QueryKey = ["alerts"];
 const loginsOf = (app: string): QueryKey => ["logins", app];
 const creditsOf = (app: string): QueryKey => ["credits", app];
 const featuresOf = (app: string): QueryKey => ["features", app];
@@ -106,6 +109,12 @@ function useSend<Input, Output = void>(
       ),
   });
 }
+
+export const useAlerts = () =>
+  useQuery({ queryKey: ALERTS, queryFn: () => call<Alerts>("/alerts") });
+
+export const useChangeAlerts = () =>
+  useSend<AlertRules>((body) => ["/alerts", { method: "PUT", body }], ALERTS);
 
 export const useAddApp = () =>
   useSend<

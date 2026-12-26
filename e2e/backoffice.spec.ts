@@ -288,7 +288,7 @@ test.describe("Portuguese, in the dark", () => {
   });
 });
 
-test("changes when the emails about new accounts come", async ({
+test("turns the emails about new accounts off and on", async ({
   page,
   api,
 }) => {
@@ -297,68 +297,29 @@ test("changes when the emails about new accounts come", async ({
   await expect(page.getByRole("link", { name: /Gestão/ })).toBeVisible();
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "Alerts" }).click();
-  await expect(page.getByText("owner@example.com")).toBeVisible();
-  await expect(page.getByText("7 are waiting")).toBeVisible();
-  await expect(button(page, "Save")).toBeDisabled();
-  // The ones after it follow
-  const each = page.getByLabel("One email for each, until account", {
-    exact: true,
+  const on = page.getByRole("switch", {
+    name: "Email me about each new account",
   });
-  await each.fill("150");
-  await each.blur();
-  const until = page.getByLabel("Until account", { exact: true });
-  await expect(until).toHaveValue("150");
-  await page.getByRole("switch", { name: "Many errors" }).click();
-  await expect(
-    page.getByLabel("Part of the requests (%)", { exact: true })
-  ).toHaveCount(0);
-  await button(page, "Save").click();
-  await expect(page.getByText("Everything is saved")).toBeVisible();
-  const { signups, spikes } = api.sent[0].body as typeof api.alerts;
-  expect(signups).toEqual({
-    enabled: true,
-    each_until: 150,
-    batch: 10,
-    batch_until: 150,
-    later_batch: 25,
-    stop_at: 200,
-  });
-  expect([spikes.errors, spikes.traffic]).toEqual([false, true]);
-  await page.reload();
-  await expect(each).toHaveValue("150");
-});
-
-test("turns the emails about new accounts off, or undoes it", async ({
-  page,
-  api,
-}) => {
-  await page.goto("/alerts");
-  const on = page.getByRole("switch", { name: "Email me about new accounts" });
-  await on.click();
-  await button(page, "Undo").click();
   await expect(on).toBeChecked();
   await on.click();
-  await button(page, "Save").click();
-  await expect(page.getByText("Everything is saved")).toBeVisible();
-  expect(api.alerts.signups.enabled).toBe(false);
+  await expect(on).not.toBeChecked();
+  await expect.poll(() => api.alerts).toEqual({ signups: false });
+  await page.reload();
+  await expect(on).not.toBeChecked();
+  await on.click();
+  await expect.poll(() => api.alerts).toEqual({ signups: true });
 });
 
-test("says what is missing for the alerts to work", async ({ page, api }) => {
-  api.alerts = {
-    ...api.alerts,
-    to: "",
-    problem: "no_token",
-    checked_at: null,
-  };
+test("goes back when the emails can't be turned off", async ({ page, api }) => {
   await page.goto("/alerts");
-  await expect(page.getByText("Nobody gets these emails yet")).toBeVisible();
-  await expect(page.getByText("needs a Vercel token")).toBeVisible();
-  api.alerts = { ...api.alerts, to: "a@b.co", mail_problem: "mail_refused" };
-  await page.reload();
-  await expect(page.getByText("refused the last email")).toBeVisible();
+  const on = page.getByRole("switch", {
+    name: "Email me about each new account",
+  });
+  await expect(on).toBeChecked();
   api.broken = { status: 503, code: "ALERTS_NOT_SET" };
-  await page.reload();
-  await expect(page.getByText("The emails aren't set yet")).toBeVisible();
+  await on.click();
+  await expect(page.getByText("aren't available yet")).toBeVisible();
+  await expect(on).toBeChecked();
 });
 
 test("chooses who can use an app, and how many", async ({ page, api }) => {

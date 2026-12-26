@@ -11,7 +11,6 @@ import { type Request, call } from "./api";
 import { accessOf } from "./access";
 import type { Draft } from "./logins";
 import type {
-  AlertRules,
   Alerts,
   AllCreditRules,
   Apps,
@@ -115,7 +114,7 @@ export const useAlerts = () =>
   useQuery({ queryKey: ALERTS, queryFn: () => call<Alerts>("/alerts") });
 
 export const useChangeAlerts = () =>
-  useSend<AlertRules>((body) => ["/alerts", { method: "PUT", body }], ALERTS);
+  useSend<Alerts>((body) => ["/alerts", { method: "PUT", body }], ALERTS);
 
 export const useAddApp = () =>
   useSend<

@@ -57,31 +57,7 @@ export class FakeApi {
   };
   /** The password was written long ago */
   isOld = false;
-  alerts = {
-    signups: {
-      enabled: true,
-      each_until: 20,
-      batch: 10,
-      batch_until: 100,
-      later_batch: 25,
-      stop_at: 200,
-    },
-    spikes: {
-      traffic: true,
-      traffic_times: 5,
-      traffic_minimum: 300,
-      errors: true,
-      errors_percent: 5,
-      errors_minimum: 10,
-      quiet_hours: 3,
-    },
-    to: "owner@example.com",
-    signups_so_far: 27,
-    signups_waiting: 7,
-    checked_at: DAY as string | null,
-    problem: null as string | null,
-    mail_problem: null as string | null,
-  };
+  alerts = { signups: true };
   changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 
   constructor(private page: Page) {}

@@ -3,7 +3,7 @@
     "name": "ARTA Backoffice",
     "slug": "arta-backoffice",
     "scheme": "artabackoffice",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "platforms": [
       "web"
     ],

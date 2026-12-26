@@ -333,8 +333,8 @@
       "nobody": "Nobody"
     },
     "enters": {
-      "everyone": "Anyone with an account",
-      "list": "Only invited people"
+      "everyone": "With an account",
+      "list": "Only invited"
     },
     "meaning": {
       "everyone_everyone": "Anyone can create an account and use the app.",
@@ -353,9 +353,9 @@
     "notEmails": "These aren't emails: {{which}}",
     "addMany": "Add {{count}}",
     "accounts": "Maximum number of accounts",
-    "accountsHint": "There are {{now}} now. Empty for no limit.",
+    "accountsHint": "Now: {{now}}. Empty for no limit.",
     "online": "Maximum people at the same time",
-    "onlineHint": "There are {{now}} logged in now. Empty for no limit.",
+    "onlineHint": "Now: {{now}}. Empty for no limit.",
     "nobodyLeaves": "A lower limit takes nobody out: it only stops who comes next. Someone counts as logged in until they leave or spend some time without using the app.",
     "ownLogins": "This app keeps its own logins, so the people who are in at the same time can't be counted here.",
     "nobodyInvited": "Add at least one email to the list.",

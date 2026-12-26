@@ -116,7 +116,11 @@
       "flags": "This app doesn't use features yet.",
       "credits": "This app doesn't use credits yet."
     },
-    "isOff": "Turned off"
+    "isOff": "Turned off",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts",
+    "online_one": "{{count}} person logged in",
+    "online_other": "{{count}} people logged in"
   },
   "keys": {
     "once": "Save it now: it can't be seen again.",
@@ -229,10 +233,10 @@
       "apple": "The account that people have in Apple."
     },
     "soon": "Coming later: {{names}}.",
-    "arta": "Login with the ARTA account",
+    "arta": "Coming back to the app",
     "return": "Where people come back to",
     "returnOf": "Address {{number}} to come back to",
-    "returnTip": "After logging in, ARTA sends the person here with proof of who they are. Any other address is refused, so nobody can steal a login.",
+    "returnTip": "After logging in with ARTA, Google or Apple, the person comes back here with proof of who they are. Any other address is refused, so nobody can steal a login.",
     "returnHint": "Exactly as the app or its server uses it. It usually ends in /login/arta.",
     "addReturn": "Another address",
     "removeReturn": "Remove address {{number}}",
@@ -258,7 +262,8 @@
       "on": "Turned on",
       "off": "Turned off",
       "key_added": "New key",
-      "key_removed": "Key revoked"
+      "key_removed": "Key revoked",
+      "access": "Who can use it changed"
     },
     "stop": "Stop the logins",
     "stopText": "Nobody gets in while it is off. Accounts and settings stay as they are.",
@@ -269,5 +274,91 @@
     "turnOffText": "Everyone who is using {{name}} now has to leave, and nobody can log in until it is turned on again.",
     "begin": "This app doesn't have logins yet",
     "beginText": "With them, people have an account in the app or use the ARTA one."
+  },
+  "alerts": {
+    "title": "Alerts",
+    "text": "Emails about new accounts, and about traffic or errors out of the usual.",
+    "to": "The emails go to {{email}}.",
+    "toNobody": "Nobody gets these emails yet. Write the address in the setting ALERTS_TO of ARTA.Alerts.",
+    "accounts": "New accounts",
+    "soFar_one": "{{count}} account since it began, of all the apps together.",
+    "soFar_other": "{{count}} accounts since it began, of all the apps together.",
+    "waiting_one": "{{count}} is waiting for the next email.",
+    "waiting_other": "{{count}} are waiting for the next email.",
+    "accountsOn": "Email me about new accounts",
+    "accountsOnHint": "Turning it off forgets the ones that were waiting.",
+    "eachUntil": "One email for each, until account",
+    "batch": "Then, accounts in each email",
+    "batchUntil": "Until account",
+    "laterBatch": "After that, accounts in each email",
+    "stopAt": "Stop at account",
+    "stopAtHint": "There are no emails about the ones after it.",
+    "spikes": "Traffic and errors",
+    "spikesText": "Checked every 15 minutes, in each project that runs on Vercel.",
+    "checked": "Last time on {{date}}.",
+    "neverChecked": "It wasn't checked yet.",
+    "traffic": "Much more traffic than usual",
+    "trafficHint": "The usual is the average of the last 7 days. It takes one day to know it.",
+    "trafficTimes": "Times the usual",
+    "trafficMinimum": "Requests in 15 minutes, at least",
+    "trafficMinimumHint": "With less than this, there is no email.",
+    "errors": "Many errors",
+    "errorsHint": "Requests that failed because of a problem in the server.",
+    "errorsPercent": "Part of the requests (%)",
+    "errorsMinimum": "Errors in 15 minutes, at least",
+    "quietHours": "Hours until the next email",
+    "quietHoursHint": "About the same problem in the same project.",
+    "problems": {
+      "no_token": "The traffic can't be read yet. ARTA.Alerts needs a Vercel token.",
+      "refused": "Vercel refused the token of ARTA.Alerts. It may have expired. Make another one.",
+      "no_answer": "Vercel didn't answer in the last check. It tries again in 15 minutes.",
+      "no_mail": "The emails can't go out yet. ARTA.Alerts needs its key for ARTA.Notifications.",
+      "mail_refused": "ARTA.Notifications refused the last email. Check the key of ARTA.Alerts there, and that its reports can go to your address.",
+      "mail_no_answer": "The last email didn't go out. It tries again in 15 minutes."
+    }
+  },
+  "again": {
+    "title": "Write your password again",
+    "text": "Logins and keys open everything else, so ARTA asks for your password before they change. It counts for 15 minutes.",
+    "kept": "You come back to this page, with what you were writing. Then save it again.",
+    "go": "Go to ARTA"
+  },
+  "access": {
+    "title": "Who can use it",
+    "register": "Who can create an account",
+    "enter": "Who can log in",
+    "registers": {
+      "everyone": "Everyone",
+      "list": "Invited",
+      "nobody": "Nobody"
+    },
+    "enters": {
+      "everyone": "With an account",
+      "list": "Only invited"
+    },
+    "meaning": {
+      "everyone_everyone": "Anyone can create an account and use the app.",
+      "list_everyone": "New accounts are only for the emails in the list. Who already has one goes on logging in.",
+      "nobody_everyone": "No new accounts. Who already has one goes on logging in.",
+      "everyone_list": "Only the emails in the list can create an account or log in. The others who have one wait outside.",
+      "list_list": "Only the emails in the list can create an account or log in. The others who have one wait outside.",
+      "nobody_list": "No new accounts, and only the emails in the list can log in."
+    },
+    "invited": "Invited emails",
+    "emails_one": "Invited emails ({{count}})",
+    "emails_other": "Invited emails ({{count}})",
+    "emailsTip": "An email in the list can be registered by whoever writes it first. The app shows if the person confirmed that it is theirs.",
+    "emailsExample": "ana@example.com, bia@example.com",
+    "emailsHint": "Paste as many as you want, with spaces, commas or lines between them.",
+    "notEmails": "These aren't emails: {{which}}",
+    "addMany": "Add {{count}}",
+    "accounts": "Maximum number of accounts",
+    "accountsHint": "Now: {{now}}. Empty for no limit.",
+    "online": "Maximum people at the same time",
+    "onlineHint": "Now: {{now}}. Empty for no limit.",
+    "nobodyLeaves": "A lower limit takes nobody out: it only stops who comes next. Someone counts as logged in until they leave or spend some time without using the app.",
+    "ownLogins": "This app keeps its own logins, so the people who are in at the same time can't be counted here.",
+    "nobodyInvited": "Add at least one email to the list.",
+    "wrongLimit": "Check the limits: only whole numbers, and at least 1 person at the same time."
   }
 }

@@ -35,7 +35,10 @@ export default function AppPage() {
   );
   const part = PARTS.find((one) => one === asked) ?? "features";
   return (
-    <Screen title={id} subtitle={found?.url}>
+    <Screen
+      title={found?.name ?? id}
+      subtitle={found ? `${id} · ${found.url}` : undefined}
+    >
       <View style={{ maxWidth: 520 }}>
         <Choice<Part>
           name={t("apps.parts")}

@@ -1,6 +1,6 @@
 # ARTA.Backoffice.WEB
 
-One site to take care of every app of ARTA: turn features on and off, change credits, prices and limits, choose how people log in to each app, see how much each one uses and what it really costs, and create apps and their keys.
+One site to take care of every app of ARTA: turn features on and off, change credits, prices and limits, choose how people log in to each app, see how much each one uses and what it really costs, create apps and their keys, and choose when an email tells about new accounts, traffic and errors.
 
 It is made with React Native (Expo) for browsers, and needs [ARTA.Backoffice.API](https://github.com/ArielMAJ/ARTA.Backoffice.API), which talks to [ARTA.SSO](https://github.com/ArielMAJ/ARTA.SSO), [ARTA.Credits](https://github.com/ArielMAJ/ARTA.Credits) and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags).
 
@@ -27,6 +27,8 @@ The browser tests play the API themselves, so nothing else has to run.
 
 - **Languages:** English, Portuguese and Spanish. The texts are in `src/i18n/locales`, and the tests find the ones that are missing. Names of features and uses are the ones in the code of each app.
 - **Login:** it is in a cookie that this code can't read. The API decides who gets in.
+- **Who gets in:** each app says who can create an account, who can log in, and how many. The rules are kept and checked in ARTA.SSO, and an older one without them only hides that part.
+- **Password again:** the logins and the keys ask for it when it was written long ago, and nothing that was being written is lost.
 - **Keys** are shown once, and never stay in the browser.
 
 ## Releases

@@ -119,7 +119,11 @@
       "flags": "Este aplicativo ainda não usa funções.",
       "credits": "Este aplicativo ainda não usa créditos."
     },
-    "isOff": "Desligado"
+    "isOff": "Desligado",
+    "accounts_one": "{{count}} conta",
+    "accounts_other": "{{count}} contas",
+    "online_one": "{{count}} pessoa dentro",
+    "online_other": "{{count}} pessoas dentro"
   },
   "keys": {
     "once": "Guarde agora: não dá para ver de novo.",
@@ -234,10 +238,10 @@
       "apple": "A conta que as pessoas têm na Apple."
     },
     "soon": "Mais para a frente: {{names}}.",
-    "arta": "Entrar com a conta ARTA",
+    "arta": "De volta ao aplicativo",
     "return": "Para onde as pessoas voltam",
     "returnOf": "Endereço {{number}} para voltar",
-    "returnTip": "Depois de entrar, a ARTA manda a pessoa para cá com a prova de quem ela é. Qualquer outro endereço é recusado, para ninguém roubar um login.",
+    "returnTip": "Depois de entrar com a ARTA, o Google ou a Apple, a pessoa volta para cá com a prova de quem é. Qualquer outro endereço é recusado, para ninguém roubar um login.",
     "returnHint": "Exatamente como o aplicativo ou o servidor dele usa. Costuma terminar em /login/arta.",
     "addReturn": "Outro endereço",
     "removeReturn": "Tirar o endereço {{number}}",
@@ -263,7 +267,8 @@
       "on": "Ligado",
       "off": "Desligado",
       "key_added": "Chave nova",
-      "key_removed": "Chave cancelada"
+      "key_removed": "Chave cancelada",
+      "access": "Mudou quem pode usar"
     },
     "stop": "Parar os logins",
     "stopText": "Ninguém entra enquanto estiver desligado. As contas e as configurações ficam como estão.",
@@ -274,5 +279,91 @@
     "turnOffText": "Quem está usando {{name}} agora tem que sair, e ninguém entra até ligar de novo.",
     "begin": "Este aplicativo ainda não tem logins",
     "beginText": "Com eles, as pessoas têm uma conta no aplicativo ou usam a da ARTA."
+  },
+  "alerts": {
+    "title": "Alertas",
+    "text": "E-mails sobre contas novas, e sobre acessos ou erros fora do normal.",
+    "to": "Os e-mails vão para {{email}}.",
+    "toNobody": "Ninguém recebe esses e-mails ainda. Escreva o endereço na configuração ALERTS_TO do ARTA.Alerts.",
+    "accounts": "Contas novas",
+    "soFar_one": "{{count}} conta desde o começo, de todos os aplicativos juntos.",
+    "soFar_other": "{{count}} contas desde o começo, de todos os aplicativos juntos.",
+    "waiting_one": "{{count}} espera o próximo e-mail.",
+    "waiting_other": "{{count}} esperam o próximo e-mail.",
+    "accountsOn": "Me avisar das contas novas",
+    "accountsOnHint": "Desligar esquece as que estavam esperando.",
+    "eachUntil": "Um e-mail para cada, até a conta",
+    "batch": "Depois, contas em cada e-mail",
+    "batchUntil": "Até a conta",
+    "laterBatch": "Daí em diante, contas em cada e-mail",
+    "stopAt": "Parar na conta",
+    "stopAtHint": "Não há e-mails sobre as que vêm depois dela.",
+    "spikes": "Acessos e erros",
+    "spikesText": "Verificado a cada 15 minutos, em cada projeto que roda na Vercel.",
+    "checked": "Última vez em {{date}}.",
+    "neverChecked": "Ainda não foi verificado.",
+    "traffic": "Muito mais acessos que o normal",
+    "trafficHint": "O normal é a média dos últimos 7 dias. Leva um dia para saber qual é.",
+    "trafficTimes": "Vezes o normal",
+    "trafficMinimum": "Pedidos em 15 minutos, no mínimo",
+    "trafficMinimumHint": "Com menos que isso, não há e-mail.",
+    "errors": "Muitos erros",
+    "errorsHint": "Pedidos que falharam por um problema no servidor.",
+    "errorsPercent": "Parte dos pedidos (%)",
+    "errorsMinimum": "Erros em 15 minutos, no mínimo",
+    "quietHours": "Horas até o próximo e-mail",
+    "quietHoursHint": "Sobre o mesmo problema no mesmo projeto.",
+    "problems": {
+      "no_token": "Ainda não dá para ler os acessos. O ARTA.Alerts precisa de um token da Vercel.",
+      "refused": "A Vercel recusou o token do ARTA.Alerts. Ele pode ter vencido. Crie outro.",
+      "no_answer": "A Vercel não respondeu na última verificação. A próxima tentativa é em 15 minutos.",
+      "no_mail": "Os e-mails ainda não podem sair. O ARTA.Alerts precisa da chave dele no ARTA.Notifications.",
+      "mail_refused": "O ARTA.Notifications recusou o último e-mail. Confira lá a chave do ARTA.Alerts, e se os relatórios dele podem ir para o seu endereço.",
+      "mail_no_answer": "O último e-mail não saiu. A próxima tentativa é em 15 minutos."
+    }
+  },
+  "again": {
+    "title": "Escreva sua senha de novo",
+    "text": "Os logins e as chaves abrem todo o resto, então a ARTA pede sua senha antes de mudá-los. Ela vale por 15 minutos.",
+    "kept": "Você volta para esta página, com o que estava escrevendo. Depois, salve de novo.",
+    "go": "Ir para a ARTA"
+  },
+  "access": {
+    "title": "Quem pode usar",
+    "register": "Quem pode criar conta",
+    "enter": "Quem pode entrar",
+    "registers": {
+      "everyone": "Todos",
+      "list": "Convidados",
+      "nobody": "Ninguém"
+    },
+    "enters": {
+      "everyone": "Quem tem conta",
+      "list": "Só convidados"
+    },
+    "meaning": {
+      "everyone_everyone": "Qualquer pessoa pode criar uma conta e usar o aplicativo.",
+      "list_everyone": "Contas novas só para os e-mails da lista. Quem já tem uma continua entrando.",
+      "nobody_everyone": "Nenhuma conta nova. Quem já tem uma continua entrando.",
+      "everyone_list": "Só os e-mails da lista podem criar conta ou entrar. Os outros que têm uma ficam de fora.",
+      "list_list": "Só os e-mails da lista podem criar conta ou entrar. Os outros que têm uma ficam de fora.",
+      "nobody_list": "Nenhuma conta nova, e só os e-mails da lista podem entrar."
+    },
+    "invited": "E-mails convidados",
+    "emails_one": "E-mails convidados ({{count}})",
+    "emails_other": "E-mails convidados ({{count}})",
+    "emailsTip": "Um e-mail da lista pode ser cadastrado por quem o escrever primeiro. O aplicativo mostra se a pessoa confirmou que é dela.",
+    "emailsExample": "ana@example.com, bia@example.com",
+    "emailsHint": "Cole quantos quiser, com espaços, vírgulas ou linhas entre eles.",
+    "notEmails": "Estes não são e-mails: {{which}}",
+    "addMany": "Adicionar {{count}}",
+    "accounts": "Máximo de contas",
+    "accountsHint": "Agora: {{now}}. Vazio para não ter limite.",
+    "online": "Máximo de pessoas ao mesmo tempo",
+    "onlineHint": "Agora: {{now}}. Vazio para não ter limite.",
+    "nobodyLeaves": "Um limite menor não tira ninguém: só segura quem vier depois. Alguém conta como dentro até sair ou passar um tempo sem usar o aplicativo.",
+    "ownLogins": "Este aplicativo guarda os próprios logins, então não dá para contar aqui quem está dentro ao mesmo tempo.",
+    "nobodyInvited": "Adicione pelo menos um e-mail à lista.",
+    "wrongLimit": "Confira os limites: só números inteiros, e pelo menos 1 pessoa ao mesmo tempo."
   }
 }

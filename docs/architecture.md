@@ -7,6 +7,7 @@ flowchart LR
     api --> credits[ARTA.Credits]
     api --> flags[ARTA.Flags]
     api --> sso[ARTA.SSO]
+    api -->|when to send alerts| alerts_service[ARTA.Alerts]
     web -.->|link| sso
 ```
 
@@ -15,6 +16,8 @@ flowchart LR
 ```mermaid
 flowchart TB
     login["/login"] --> apps["/ every app"]
+    apps --- alerts["/alerts<br>emails about new accounts, traffic and errors"]
+    apps --> logins["/apps/id/logins<br>types of login, who gets in, how many"]
     apps --> features["/apps/id/features"]
     apps --> credits["/apps/id/credits<br>use, cost, accounts, rules"]
     apps --> keys["/apps/id/keys"]
@@ -33,6 +36,10 @@ Every page has its own address, and opening one asks for the login and comes bac
 | `src/lib/me.ts` | who is logged in. Any answer 401 ends it, and says why |
 | `public/index.html` | colours before the app loads |
 | `scripts/content-policy.mjs` | writes what the page may load and who it may talk to |
+
+## The password again
+
+Logins and keys open everything else, so the API answers `PASSWORD_AGAIN` when the password was written long ago. `PasswordAgain` sends the person to ARTA for it and back to the same page. What was being written waits in this tab (`useDraft`), and logging out forgets it.
 
 ## A login that ends
 

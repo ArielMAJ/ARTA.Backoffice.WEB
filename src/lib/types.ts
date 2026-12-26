@@ -22,6 +22,15 @@ interface Project {
 
 export type LoginMethod = "password" | "arta" | "google" | "github" | "apple";
 
+/** Who can have an account in an app, who can log in, and how many */
+export interface Access {
+  who_registers: "everyone" | "list" | "nobody";
+  who_enters: "everyone" | "list";
+  emails: string[];
+  max_accounts: number | null;
+  max_online: number | null;
+}
+
 export interface Logins {
   name: string;
   url: string;
@@ -33,6 +42,11 @@ export interface Logins {
   redirects: string[];
   /** The page of the app that begins that login by itself */
   login_url: string;
+  /** Missing with an older ARTA.SSO, as the counts */
+  access?: Access;
+  accounts?: number;
+  /** People with a login that works now */
+  online?: number;
 }
 
 export interface LoginChange {
@@ -40,6 +54,7 @@ export interface LoginChange {
     | "created"
     | "methods"
     | "details"
+    | "access"
     | "on"
     | "off"
     | "key_added"
@@ -144,4 +159,43 @@ export interface Owner {
   unlimited: boolean;
   own_rules: OwnerRules;
   history: CreditLine[];
+}
+
+export interface SignupRules {
+  enabled: boolean;
+  /** One email for each account until this one */
+  each_until: number;
+  /** Then one for this many, until the next one */
+  batch: number;
+  batch_until: number;
+  /** And then one for this many, until the last account that is told */
+  later_batch: number;
+  stop_at: number;
+}
+
+export interface SpikeRules {
+  traffic: boolean;
+  traffic_times: number;
+  traffic_minimum: number;
+  errors: boolean;
+  errors_percent: number;
+  errors_minimum: number;
+  quiet_hours: number;
+}
+
+export interface AlertRules {
+  signups: SignupRules;
+  spikes: SpikeRules;
+}
+
+export interface Alerts extends AlertRules {
+  /** Who gets the emails. Empty while nobody does */
+  to: string;
+  signups_so_far: number;
+  signups_waiting: number;
+  checked_at: string | null;
+  /** Why the traffic can't be read */
+  problem: "no_token" | "refused" | "no_answer" | null;
+  /** Why the last email didn't go */
+  mail_problem: "no_mail" | "mail_refused" | "mail_no_answer" | null;
 }

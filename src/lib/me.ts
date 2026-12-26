@@ -1,3 +1,4 @@
+import { forgetDrafts } from "./draft";
 import {
   type QueryClient,
   useQuery,
@@ -55,14 +56,18 @@ export function useLogOut() {
       // Already out
       if (error.status !== 401) throw error;
     });
+    forgetDrafts();
     client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "me" });
     client.setQueryData<Session>(KEY, { me: null, left: true });
   };
 }
 
 /** Leaves to the ARTA account, and comes back to this page. */
-export const logIn = (page: string) =>
-  window.location.assign(urlOf("/login", { return_to: page }));
+export const logIn = (page: string, again = false) =>
+  window.location.assign(
+    // With the password, also for who is still logged in there
+    urlOf("/login", { return_to: page, again: again || undefined })
+  );
 
 export interface Problem {
   code: "LOGIN_FAILED" | "NOT_ADMIN";

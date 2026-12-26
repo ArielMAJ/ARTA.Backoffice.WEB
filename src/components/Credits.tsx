@@ -16,6 +16,7 @@ import {
   Fetched,
   Field,
   Icon,
+  Label,
   Notice,
   Panel,
   Row,
@@ -37,8 +38,9 @@ function RulesPanel({ app }: { app: string }) {
   const rules = useCreditRules(app);
   return (
     <Panel>
-      <Text kind="heading">{t("credits.rules")}</Text>
-      <Text tone="muted">{t("credits.rulesText")}</Text>
+      <Label kind="heading" tip={t("credits.rulesTip")}>
+        {t("credits.rules")}
+      </Label>
       <Fetched query={rules} placeholder={<SkeletonList rows={3} />}>
         {({ used_today, defaults: _, ...saved }) => (
           <>
@@ -93,13 +95,13 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
       <Amounts>
         <Amount
           label={t("credits.starting")}
-          hint={t("credits.startingHint")}
+          tip={t("credits.startingTip")}
           value={starting}
           onChange={setStarting}
         />
         <Amount
           label={t("credits.allowance")}
-          hint={t("credits.allowanceHint")}
+          tip={t("credits.allowanceTip")}
           value={allowance}
           onChange={setAllowance}
         />
@@ -118,23 +120,22 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
       <Amounts>
         <Amount
           label={t("credits.ownerLimit")}
-          hint={t("credits.noLimitHint")}
+          tip={t("credits.ownerLimitTip")}
+          empty={t("common.noLimit")}
           value={ownerLimit}
           onChange={setOwnerLimit}
         />
         <Amount
           label={t("credits.allLimit")}
-          hint={t("credits.allLimitHint")}
+          tip={t("credits.allLimitTip")}
+          empty={t("common.noLimit")}
           value={allLimit}
           onChange={setAllLimit}
         />
       </Amounts>
-      <View>
-        <Text kind="strong">{t("credits.prices")}</Text>
-        <Text kind="small" tone="muted">
-          {t("credits.pricesHint")}
-        </Text>
-      </View>
+      <Label kind="strong" tip={t("credits.pricesTip")}>
+        {t("credits.prices")}
+      </Label>
       <Amounts>
         {Object.entries(prices).map(([name, price]) => (
           <Amount
@@ -149,6 +150,7 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
         <View style={{ flex: 1, maxWidth: 260 }}>
           <Field
             label={t("credits.action")}
+            tip={t("credits.actionTip")}
             autoCapitalize="none"
             autoCorrect={false}
             value={action}
@@ -194,8 +196,9 @@ function OwnersPanel({ app }: { app: string }) {
   const owners = useOwners(app, useDeferredValue(search.trim()));
   return (
     <Panel>
-      <Text kind="heading">{t("credits.owners")}</Text>
-      <Text tone="muted">{t("credits.ownersText")}</Text>
+      <Label kind="heading" tip={t("credits.ownersTip")}>
+        {t("credits.owners")}
+      </Label>
       <View style={{ maxWidth: 380 }}>
         <Field
           name={t("credits.search")}

@@ -28,6 +28,7 @@ import {
   ConfirmSheet,
   Fetched,
   Field,
+  Label,
   Notice,
   Panel,
   Row,
@@ -62,12 +63,13 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
       {!logins.is_active && <Notice tone="late">{t("logins.isOff")}</Notice>}
       <Panel style={{ gap: 18 }}>
         <View style={{ gap: 6 }}>
-          <Text kind="heading">{t("logins.how")}</Text>
+          <Label kind="heading" tip={t("logins.methodsTip")}>
+            {t("logins.how")}
+          </Label>
           {logins.ready.map((method) => (
             <Toggle
               key={method}
               label={t(`logins.methods.${method}`)}
-              hint={t(`logins.about.${method}`)}
               value={draft.methods.includes(method)}
               onChange={(on) => setDraft(withMethod(draft, method, on))}
             />
@@ -89,7 +91,7 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
             <Reveal open={hasArta} gap={12}>
               <Field
                 label={t("logins.start")}
-                hint={t("logins.startHint")}
+                tip={t("logins.startTip")}
                 placeholder={usualReturn(draft.url)}
                 {...ADDRESS}
                 value={draft.login_url}
@@ -113,13 +115,14 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
           <Text kind="heading">{t("logins.app")}</Text>
           <Field
             label={t("logins.name")}
-            hint={t("logins.nameHint")}
+            tip={t("logins.nameTip")}
             value={draft.name}
             onChangeText={(name) => set({ name })}
           />
           <Field
             label={t("logins.url")}
-            hint={t("logins.urlHint")}
+            tip={t("logins.urlTip")}
+            placeholder="https://app.artadevs.tech"
             {...ADDRESS}
             value={draft.url}
             onChangeText={(url) => set({ url })}
@@ -182,11 +185,7 @@ function Returns({
             <Field
               label={at ? undefined : t("logins.return")}
               name={t("logins.returnOf", { number: at + 1 })}
-              tip={
-                at
-                  ? undefined
-                  : { title: t("logins.return"), text: t("logins.returnTip") }
-              }
+              tip={at ? undefined : t("logins.returnTip")}
               placeholder={usualReturn(app)}
               {...ADDRESS}
               value={address}
@@ -203,9 +202,6 @@ function Returns({
           )}
         </Row>
       ))}
-      <Text kind="small" tone="muted">
-        {t("logins.returnHint")}
-      </Text>
       <Row>
         <Button
           icon="plus"
@@ -345,13 +341,13 @@ export function NameAndAddress({
     <>
       <Field
         label={t("logins.name")}
-        hint={t("logins.nameHint")}
+        tip={t("logins.nameTip")}
         value={name}
         onChangeText={setName}
       />
       <Field
         label={t("logins.url")}
-        hint={t("logins.urlHint")}
+        tip={t("logins.urlTip")}
         placeholder="https://app.artadevs.tech"
         {...ADDRESS}
         value={url}

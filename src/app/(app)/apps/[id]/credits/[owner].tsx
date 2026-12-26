@@ -8,6 +8,7 @@ import {
   Button,
   Fetched,
   Field,
+  Label,
   Notice,
   Panel,
   Row,
@@ -132,24 +133,26 @@ function OwnRules({
     unlimited === rules.unlimited;
   return (
     <Panel>
-      <Text kind="heading">{t("owner.rules")}</Text>
+      <Label kind="heading" tip={t("owner.rulesTip")}>
+        {t("owner.rules")}
+      </Label>
       <Amounts>
         <Amount
           label={t("owner.allowance")}
-          hint={t("owner.usualHint")}
+          empty={t("common.byDefault")}
           value={allowance}
           onChange={setAllowance}
         />
         <Amount
           label={t("owner.limit")}
-          hint={t("owner.usualHint")}
+          empty={t("common.byDefault")}
           value={limit}
           onChange={setLimit}
         />
       </Amounts>
       <Toggle
         label={t("owner.unlimited")}
-        hint={t("owner.unlimitedHint")}
+        tip={t("owner.unlimitedTip")}
         value={unlimited}
         onChange={setUnlimited}
       />

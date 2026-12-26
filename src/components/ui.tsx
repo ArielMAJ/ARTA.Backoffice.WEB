@@ -97,6 +97,10 @@ export function Text({
   );
 }
 
+/** With the name of what it explains as the title */
+const termOf = (title: string, tip: Term | string): Term =>
+  typeof tip === "string" ? { title, text: tip } : tip;
+
 const TIP_WIDTH = 288;
 
 /** A small question mark that explains the word next to it. */
@@ -168,15 +172,19 @@ export function Tip({ about, color }: { about: Term; color?: string }) {
   );
 }
 
-/** A piece of text followed by its explanation. */
-export function Label({ children, tip, ...props }: TextProps & { tip?: Term }) {
+/** A piece of text followed by its explanation, which can be only the text of it. */
+export function Label({
+  children,
+  tip,
+  ...props
+}: Omit<TextProps, "children"> & { children: string; tip?: Term | string }) {
   if (!tip) return <Text {...props}>{children}</Text>;
   return (
     <Row gap={5} style={{ flexShrink: 1 }}>
       <Text {...props} style={[{ flexShrink: 1 }, props.style]}>
         {children}
       </Text>
-      <Tip about={tip} />
+      <Tip about={termOf(children, tip)} />
     </Row>
   );
 }
@@ -338,7 +346,7 @@ export function Field({
   label?: string;
   /** For screen readers, when there is no label */
   name?: string;
-  tip?: Term;
+  tip?: Term | string;
   hint?: string;
   error?: string;
 }) {
@@ -408,7 +416,7 @@ export function NumberField({
   width = 64,
 }: {
   label: string;
-  tip?: Term;
+  tip?: Term | string;
   hint?: string;
   value: number;
   onChange: (value: number) => void;
@@ -524,7 +532,7 @@ export function Choice<T extends string | number>({
   label?: string;
   /** For screen readers, when there is no label */
   name?: string;
-  tip?: Term;
+  tip?: Term | string;
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -646,7 +654,7 @@ export function Select<T extends string | number>({
   placeholder,
 }: {
   label: string;
-  tip?: Term;
+  tip?: Term | string;
   options: Option<T>[];
   value: T | null | undefined;
   onChange: (value: T) => void;
@@ -732,7 +740,7 @@ export function Toggle({
   onChange,
 }: {
   label: string;
-  tip?: Term;
+  tip?: Term | string;
   hint?: string;
   value: boolean;
   onChange: (value: boolean) => void;
@@ -764,7 +772,7 @@ export function Toggle({
           )}
         </View>
       </Pressable>
-      {tip && <Tip about={tip} />}
+      {tip && <Tip about={termOf(label, tip)} />}
     </Row>
   );
 }
@@ -1144,7 +1152,7 @@ export function Screen({
   title: string;
   /** Over the title, such as the company on a phone */
   top?: ReactNode;
-  tip?: Term;
+  tip?: Term | string;
   subtitle?: string;
   actions?: ReactNode;
   children: ReactNode;

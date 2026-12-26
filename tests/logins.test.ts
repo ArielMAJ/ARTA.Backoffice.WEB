@@ -1,4 +1,9 @@
-import { type Draft, usualReturn, withMethod } from "../src/lib/logins";
+import {
+  type Draft,
+  comesBack,
+  usualReturn,
+  withMethod,
+} from "../src/lib/logins";
 
 const draft: Draft = {
   name: "Loja",
@@ -39,4 +44,13 @@ test("turning it off and on again forgets nothing", () => {
   expect(off).toMatchObject({ methods: ["password"], redirects: [usual] });
   expect(withMethod(off, "arta", true)).toEqual(on);
   expect(withMethod(on, "arta", true).methods).toEqual(["password", "arta"]);
+});
+
+test("Google and Apple come back to an address too, but begin nowhere by themselves", () => {
+  expect(comesBack(["password"])).toBe(false);
+  for (const method of ["google", "apple"] as const) {
+    const on = withMethod(draft, method, true);
+    expect(comesBack(on.methods)).toBe(true);
+    expect(on).toMatchObject({ redirects: [usual], login_url: "" });
+  }
 });

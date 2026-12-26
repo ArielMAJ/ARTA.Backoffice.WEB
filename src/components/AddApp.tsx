@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { sayError } from "@/lib/api";
 import { useAddApp, useApps } from "@/lib/data";
+import { useDraft } from "@/lib/draft";
 import { type NewKeys, SERVICES, type ServiceName } from "@/lib/types";
 import { NewKeysText } from "./Keys";
 import { NameAndAddress } from "./Logins";
@@ -19,6 +20,10 @@ export const cleanId = (text: string): string =>
     .replace(/[^a-z0-9-]+/g, "-")
     .replace(/^-+/, "")
     .slice(0, 40);
+
+/** Kept while who is adding it goes to write the password again */
+export const NEW_APP = "new-app";
+const EMPTY = { id: "", name: "", url: "", left: [] as ServiceName[] };
 
 export function AddApp({
   open,
@@ -43,22 +48,25 @@ export function AddApp({
 
 function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const [id, setId] = useState("");
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
+  const [draft, setDraft] = useDraft(NEW_APP, EMPTY);
+  const { id, name, url, left } = draft;
+  const set = (next: Partial<typeof EMPTY>) => setDraft({ ...draft, ...next });
   const { services = [] } = useApps().data ?? {};
   const all = SERVICES.filter((one) => services.includes(one));
-  const [left, setLeft] = useState<ServiceName[]>([]);
   const chosen = all.filter((one) => !left.includes(one));
   const hasLogins = chosen.includes("logins");
   const add = useAddApp();
+  const close = () => {
+    setDraft(EMPTY);
+    onClose();
+  };
   const clean = id.replace(/-+$/, "");
   const made = add.data;
   return (
     <Sheet
       open={open}
-      title={made ? clean : t("apps.add")}
-      onClose={onClose}
+      title={made ? name || clean : t("apps.add")}
+      onClose={close}
       footer={
         <Row style={{ justifyContent: "flex-end" }}>
           {made ? (
@@ -66,7 +74,7 @@ function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
               kind="main"
               label={t("keys.saved")}
               onPress={() => {
-                onClose();
+                close();
                 router.navigate(`/apps/${clean}/keys` as Href);
               }}
             />
@@ -102,7 +110,7 @@ function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
             autoCapitalize="none"
             autoCorrect={false}
             value={id}
-            onChangeText={(text) => setId(cleanId(text))}
+            onChangeText={(text) => set({ id: cleanId(text) })}
           />
           {all.map((service) => (
             <Toggle
@@ -111,17 +119,21 @@ function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
               hint={t(`services.${service}Text`)}
               value={chosen.includes(service)}
               onChange={(on) =>
-                setLeft(
-                  on
+                set({
+                  left: on
                     ? left.filter((one) => one !== service)
-                    : [...left, service]
-                )
+                    : [...left, service],
+                })
               }
             />
           ))}
           <Reveal open={hasLogins} gap={12}>
             <View style={{ gap: 12 }}>
-              <NameAndAddress {...{ name, url, setName, setUrl }} />
+              <NameAndAddress
+                {...{ name, url }}
+                setName={(name) => set({ name })}
+                setUrl={(url) => set({ url })}
+              />
             </View>
           </Reveal>
           {!all.includes("logins") && (

@@ -116,7 +116,11 @@
       "flags": "This app doesn't use features yet.",
       "credits": "This app doesn't use credits yet."
     },
-    "isOff": "Turned off"
+    "isOff": "Turned off",
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts",
+    "online_one": "{{count}} person logged in",
+    "online_other": "{{count}} people logged in"
   },
   "keys": {
     "once": "Save it now: it can't be seen again.",
@@ -229,10 +233,10 @@
       "apple": "The account that people have in Apple."
     },
     "soon": "Coming later: {{names}}.",
-    "arta": "Login with the ARTA account",
+    "arta": "Coming back to the app",
     "return": "Where people come back to",
     "returnOf": "Address {{number}} to come back to",
-    "returnTip": "After logging in, ARTA sends the person here with proof of who they are. Any other address is refused, so nobody can steal a login.",
+    "returnTip": "After logging in with ARTA, Google or Apple, the person comes back here with proof of who they are. Any other address is refused, so nobody can steal a login.",
     "returnHint": "Exactly as the app or its server uses it. It usually ends in /login/arta.",
     "addReturn": "Another address",
     "removeReturn": "Remove address {{number}}",
@@ -258,7 +262,8 @@
       "on": "Turned on",
       "off": "Turned off",
       "key_added": "New key",
-      "key_removed": "Key revoked"
+      "key_removed": "Key revoked",
+      "access": "Who can use it changed"
     },
     "stop": "Stop the logins",
     "stopText": "Nobody gets in while it is off. Accounts and settings stay as they are.",
@@ -311,5 +316,49 @@
       "mail_refused": "ARTA.Notifications refused the last email. Check the key of ARTA.Alerts there, and that its reports can go to your address.",
       "mail_no_answer": "The last email didn't go out. It tries again in 15 minutes."
     }
+  },
+  "again": {
+    "title": "Write your password again",
+    "text": "Logins and keys open everything else, so ARTA asks for your password before they change. It counts for 15 minutes.",
+    "kept": "You come back to this page, with what you were writing. Then save it again.",
+    "go": "Go to ARTA"
+  },
+  "access": {
+    "title": "Who can use it",
+    "register": "Who can create an account",
+    "enter": "Who can log in",
+    "registers": {
+      "everyone": "Everyone",
+      "list": "Invited",
+      "nobody": "Nobody"
+    },
+    "enters": {
+      "everyone": "Anyone with an account",
+      "list": "Only invited people"
+    },
+    "meaning": {
+      "everyone_everyone": "Anyone can create an account and use the app.",
+      "list_everyone": "New accounts are only for the emails in the list. Who already has one goes on logging in.",
+      "nobody_everyone": "No new accounts. Who already has one goes on logging in.",
+      "everyone_list": "Only the emails in the list can create an account or log in. The others who have one wait outside.",
+      "list_list": "Only the emails in the list can create an account or log in. The others who have one wait outside.",
+      "nobody_list": "No new accounts, and only the emails in the list can log in."
+    },
+    "invited": "Invited emails",
+    "emails_one": "Invited emails ({{count}})",
+    "emails_other": "Invited emails ({{count}})",
+    "emailsTip": "An email in the list can be registered by whoever writes it first. The app shows if the person confirmed that it is theirs.",
+    "emailsExample": "ana@example.com, bia@example.com",
+    "emailsHint": "Paste as many as you want, with spaces, commas or lines between them.",
+    "notEmails": "These aren't emails: {{which}}",
+    "addMany": "Add {{count}}",
+    "accounts": "Maximum number of accounts",
+    "accountsHint": "There are {{now}} now. Empty for no limit.",
+    "online": "Maximum people at the same time",
+    "onlineHint": "There are {{now}} logged in now. Empty for no limit.",
+    "nobodyLeaves": "A lower limit takes nobody out: it only stops who comes next. Someone counts as logged in until they leave or spend some time without using the app.",
+    "ownLogins": "This app keeps its own logins, so the people who are in at the same time can't be counted here.",
+    "nobodyInvited": "Add at least one email to the list.",
+    "wrongLimit": "Check the limits: only whole numbers, and at least 1 person at the same time."
   }
 }

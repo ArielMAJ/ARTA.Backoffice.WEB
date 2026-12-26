@@ -2,7 +2,7 @@ import { type Href, router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { AddApp } from "@/components/AddApp";
+import { AddApp, NEW_APP } from "@/components/AddApp";
 import { SkeletonList } from "@/components/Marks";
 import {
   Button,
@@ -15,6 +15,7 @@ import {
   Screen,
   Text,
 } from "@/components/ui";
+import { useDraft } from "@/lib/draft";
 import { useApps } from "@/lib/data";
 import { font, useTheme } from "@/lib/theme";
 import type { App, Apps } from "@/lib/types";
@@ -22,7 +23,8 @@ import type { App, Apps } from "@/lib/types";
 export default function AppsPage() {
   const { t } = useTranslation();
   const apps = useApps();
-  const [adding, setAdding] = useState(false);
+  // Coming back from the ARTA account, what was being added is still here
+  const [adding, setAdding] = useState(useDraft(NEW_APP, null)[0] !== null);
   return (
     <Screen
       title={t("apps.title")}
@@ -72,10 +74,16 @@ function AppRow({ app }: { app: App }) {
       (logins.is_active
         ? logins.methods.map((one) => t(`logins.methods.${one}`)).join(", ")
         : t("apps.isOff")),
+    logins?.accounts !== undefined &&
+      logins.methods.includes("password") &&
+      t("apps.accounts", { count: logins.accounts }),
+    logins?.online !== undefined &&
+      logins.methods.includes("password") &&
+      t("apps.online", { count: logins.online }),
     flags && t("apps.on", { count: flags.on }),
     credits && t("apps.usedToday", { count: credits.used_today }),
     credits && t("apps.owners", { count: credits.owners }),
-  ].filter((part) => part !== null);
+  ].filter((part) => typeof part === "string");
   return (
     <Pressable
       accessibilityRole="link"
@@ -90,8 +98,13 @@ function AppRow({ app }: { app: App }) {
         <Row gap={14}>
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={{ fontFamily: font.figure, fontSize: 21 }}>
-              {app.id}
+              {logins?.name ?? app.id}
             </Text>
+            {logins && (
+              <Text kind="small" tone="muted">
+                {app.id}
+              </Text>
+            )}
             <Row wrap gap={0}>
               {parts.map((part) => (
                 <Text

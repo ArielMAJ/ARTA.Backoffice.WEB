@@ -116,7 +116,11 @@
       "flags": "Esta aplicación aún no usa funciones.",
       "credits": "Esta aplicación aún no usa créditos."
     },
-    "isOff": "Apagada"
+    "isOff": "Apagada",
+    "accounts_one": "{{count}} cuenta",
+    "accounts_other": "{{count}} cuentas",
+    "online_one": "{{count}} persona dentro",
+    "online_other": "{{count}} personas dentro"
   },
   "keys": {
     "once": "Guárdala ahora: no se puede ver de nuevo.",
@@ -229,10 +233,10 @@
       "apple": "La cuenta que las personas tienen en Apple."
     },
     "soon": "Más adelante: {{names}}.",
-    "arta": "Entrar con la cuenta ARTA",
+    "arta": "De vuelta a la aplicación",
     "return": "A dónde vuelven las personas",
     "returnOf": "Dirección {{number}} para volver",
-    "returnTip": "Después de entrar, ARTA envía a la persona aquí con la prueba de quién es. Cualquier otra dirección se rechaza, para que nadie robe un login.",
+    "returnTip": "Después de entrar con ARTA, Google o Apple, la persona vuelve aquí con la prueba de quién es. Cualquier otra dirección se rechaza, para que nadie robe un login.",
     "returnHint": "Exactamente como la usa la aplicación o su servidor. Suele terminar en /login/arta.",
     "addReturn": "Otra dirección",
     "removeReturn": "Quitar la dirección {{number}}",
@@ -258,7 +262,8 @@
       "on": "Encendida",
       "off": "Apagada",
       "key_added": "Clave nueva",
-      "key_removed": "Clave anulada"
+      "key_removed": "Clave anulada",
+      "access": "Cambió quién puede usarla"
     },
     "stop": "Detener los logins",
     "stopText": "Nadie entra mientras esté apagado. Las cuentas y la configuración se quedan como están.",
@@ -311,5 +316,49 @@
       "mail_refused": "ARTA.Notifications rechazó el último correo. Revisa allí la clave de ARTA.Alerts, y si sus informes pueden ir a tu dirección.",
       "mail_no_answer": "El último correo no salió. Lo intenta otra vez en 15 minutos."
     }
+  },
+  "again": {
+    "title": "Escribe tu contraseña otra vez",
+    "text": "Los logins y las claves abren todo lo demás, así que ARTA pide tu contraseña antes de cambiarlos. Vale por 15 minutos.",
+    "kept": "Vuelves a esta página, con lo que estabas escribiendo. Después, guárdalo otra vez.",
+    "go": "Ir a ARTA"
+  },
+  "access": {
+    "title": "Quién puede usarla",
+    "register": "Quién puede crear una cuenta",
+    "enter": "Quién puede entrar",
+    "registers": {
+      "everyone": "Todos",
+      "list": "Invitados",
+      "nobody": "Nadie"
+    },
+    "enters": {
+      "everyone": "Quien tiene cuenta",
+      "list": "Solo invitados"
+    },
+    "meaning": {
+      "everyone_everyone": "Cualquier persona puede crear una cuenta y usar la aplicación.",
+      "list_everyone": "Cuentas nuevas solo para los correos de la lista. Quien ya tiene una sigue entrando.",
+      "nobody_everyone": "Ninguna cuenta nueva. Quien ya tiene una sigue entrando.",
+      "everyone_list": "Solo los correos de la lista pueden crear una cuenta o entrar. Los demás que tienen una quedan fuera.",
+      "list_list": "Solo los correos de la lista pueden crear una cuenta o entrar. Los demás que tienen una quedan fuera.",
+      "nobody_list": "Ninguna cuenta nueva, y solo los correos de la lista pueden entrar."
+    },
+    "invited": "Correos invitados",
+    "emails_one": "Correos invitados ({{count}})",
+    "emails_other": "Correos invitados ({{count}})",
+    "emailsTip": "Un correo de la lista lo puede registrar quien lo escriba primero. La aplicación muestra si la persona confirmó que es suyo.",
+    "emailsExample": "ana@example.com, bia@example.com",
+    "emailsHint": "Pega todos los que quieras, con espacios, comas o líneas entre ellos.",
+    "notEmails": "Estos no son correos: {{which}}",
+    "addMany": "Agregar {{count}}",
+    "accounts": "Máximo de cuentas",
+    "accountsHint": "Hay {{now}} ahora. Vacío para no tener límite.",
+    "online": "Máximo de personas a la vez",
+    "onlineHint": "Hay {{now}} dentro ahora. Vacío para no tener límite.",
+    "nobodyLeaves": "Un límite menor no saca a nadie: solo detiene a quien venga después. Alguien cuenta como dentro hasta que sale o pasa un tiempo sin usar la aplicación.",
+    "ownLogins": "Esta aplicación guarda sus propios logins, así que no se puede contar aquí quién está dentro a la vez.",
+    "nobodyInvited": "Agrega al menos un correo a la lista.",
+    "wrongLimit": "Revisa los límites: solo números enteros, y al menos 1 persona a la vez."
   }
 }

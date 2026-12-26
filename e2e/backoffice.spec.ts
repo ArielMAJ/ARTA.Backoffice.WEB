@@ -56,7 +56,7 @@ test("says when the login ended, in the next thing that is done", async ({
 
 test("turns a feature on for some", async ({ page, api }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /gestao/ }).click();
+  await page.getByRole("link", { name: /Gestão/ }).click();
   await page.getByRole("radio", { name: "Features" }).click();
   await page.getByRole("button", { name: "Change emails" }).click();
   await page.getByRole("switch", { name: "On" }).click();
@@ -124,7 +124,7 @@ test("turns the ARTA login on, with the usual address already written", async ({
 }) => {
   await page.goto("/");
   await expect(page.getByText("Email and password")).toBeVisible();
-  await page.getByRole("link", { name: /gestao/ }).click();
+  await page.getByRole("link", { name: /Gestão/ }).click();
   await expect(button(page, "Save")).toBeDisabled();
   await page.getByRole("switch", { name: "ARTA account" }).click();
   const back = page.getByLabel("Address 1 to come back to");
@@ -148,6 +148,13 @@ test("turns the ARTA login on, with the usual address already written", async ({
         methods: ["password", "arta"],
         redirects: ["https://api.gestao.test/login/arta"],
         login_url: "https://gestao.test/login/arta",
+        access: {
+          who_registers: "everyone",
+          who_enters: "everyone",
+          emails: [],
+          max_accounts: null,
+          max_online: null,
+        },
       },
     },
   ]);
@@ -287,7 +294,7 @@ test("changes when the emails about new accounts come", async ({
 }) => {
   await page.goto("/");
   const menu = button(page, "Menu");
-  await expect(page.getByRole("link", { name: /gestao/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Gestão/ })).toBeVisible();
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "Alerts" }).click();
   await expect(page.getByText("owner@example.com")).toBeVisible();
@@ -352,4 +359,104 @@ test("says what is missing for the alerts to work", async ({ page, api }) => {
   api.broken = { status: 503, code: "ALERTS_NOT_SET" };
   await page.reload();
   await expect(page.getByText("The emails aren't set yet")).toBeVisible();
+});
+
+test("chooses who can use an app, and how many", async ({ page, api }) => {
+  await page.goto("/");
+  await expect(page.getByText("12 accounts")).toBeVisible();
+  await expect(page.getByText("3 people logged in")).toBeVisible();
+  await page.goto("/apps/gestao/logins");
+  await expect(page.getByRole("heading", { name: "Gestão" })).toBeVisible();
+  const registers = page.getByRole("radiogroup", {
+    name: "Who can create an account",
+  });
+  const invited = page.getByRole("textbox", { name: /Invited emails/ });
+  await registers.getByRole("radio", { name: "Nobody" }).click();
+  await expect(page.getByText("No new accounts. Who already")).toBeVisible();
+  await registers.getByRole("radio", { name: "Invited" }).click();
+  await expect(page.getByText("Add at least one email")).toBeVisible();
+  await expect(button(page, "Save")).toBeDisabled();
+  await invited.fill("Bia@Example.com; ana@example.com, wrong");
+  await button(page, "Add 2").click();
+  await expect(invited).toHaveValue("wrong");
+  await invited.fill("caio@example.com");
+  await button(page, "Add").click();
+  await button(page, "Remove caio@example.com").click();
+  await page.getByLabel("Maximum number of accounts").fill("50");
+  await page.getByLabel("Maximum people at the same time").fill("0");
+  await expect(page.getByText("Check the limits")).toBeVisible();
+  await page.getByLabel("Maximum people at the same time").fill("5");
+  await button(page, "Save").click();
+  await expect(page.getByText("Everything is saved")).toBeVisible();
+  expect(api.sent[0].body).toMatchObject({
+    access: {
+      who_registers: "list",
+      who_enters: "everyone",
+      emails: ["ana@example.com", "bia@example.com"],
+      max_accounts: 50,
+      max_online: 5,
+    },
+  });
+});
+
+test("an app that keeps its own logins has no count of who is in", async ({
+  page,
+  api,
+}) => {
+  api.logins.methods = ["arta"];
+  await page.goto("/apps/gestao/logins");
+  await expect(page.getByText("keeps its own logins")).toBeVisible();
+  await expect(page.getByLabel("Maximum people at the same time")).toHaveCount(
+    0
+  );
+});
+
+test("asks for the password again, and keeps what was being written", async ({
+  page,
+  api,
+}) => {
+  api.isOld = true;
+  await page.goto("/apps/gestao/logins");
+  await page.getByLabel("Name", { exact: true }).fill("Gestão nova");
+  await button(page, "Save").click();
+  await expect(
+    page.getByText("Write your password again").first()
+  ).toBeVisible();
+  const asked = page.waitForRequest((one) => one.url().includes(":3000/login"));
+  await button(page, "Go to ARTA").click();
+  const address = new URL((await asked).url());
+  expect(address.searchParams.get("return_to")).toBe("/apps/gestao/logins");
+  expect(address.searchParams.get("again")).toBe("true");
+  api.isOld = false;
+  await page.goto("/apps/gestao/logins");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Gestão nova"
+  );
+  await button(page, "Save").click();
+  await expect(page.getByText("Everything is saved")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Everything is saved")).toBeVisible();
+});
+
+test("an app being added is still there after the password", async ({
+  page,
+  api,
+}) => {
+  api.isOld = true;
+  await page.goto("/");
+  await button(page, "New app").click();
+  await page.getByLabel("Id of the app").fill("loja");
+  await page.getByLabel("Name", { exact: true }).fill("Loja");
+  await page.getByLabel("Address", { exact: true }).fill("https://loja.test");
+  await button(page, "Create app").click();
+  await expect(button(page, "Go to ARTA")).toBeVisible();
+  api.isOld = false;
+  await page.goto("/");
+  await expect(page.getByLabel("Id of the app")).toHaveValue("loja");
+  await button(page, "Create app").click();
+  await expect(page.getByText("logins_first")).toBeVisible();
+  await button(page, "I saved it").click();
+  await page.goto("/");
+  await expect(button(page, "New app")).toBeVisible();
+  await expect(page.getByLabel("Id of the app")).toHaveCount(0);
 });

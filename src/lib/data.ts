@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { type Request, call } from "./api";
+import { accessOf } from "./access";
 import type { Draft } from "./logins";
 import type {
   AlertRules,
@@ -144,11 +145,15 @@ export const useLoginChanges = (app: string) =>
 
 export const useChangeLogins = (app: string) =>
   useSend<Draft>(
-    ({ redirects, ...rest }) => [
+    ({ redirects, access, ...rest }) => [
       at(app, "logins"),
       {
         method: "PUT",
-        body: { ...rest, redirects: redirects.filter((one) => one.trim()) },
+        body: {
+          ...rest,
+          redirects: redirects.filter((one) => one.trim()),
+          ...(access && { access: accessOf(access) }),
+        },
       },
     ],
     APPS,

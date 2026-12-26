@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { languagePreference } from "@/i18n/language";
 import { ApiError } from "@/lib/api";
 import { noticeEnd } from "@/lib/me";
+import { passwordAgain } from "@/lib/password-again";
 import { paintBrowser, themePreference, useMode, useTheme } from "@/lib/theme";
 
 /** Trying again only helps when the problem can go away by itself. */
@@ -23,7 +24,10 @@ const shouldRetry = (attempts: number, error: Error) =>
   !(error instanceof ApiError && error.status >= 400 && error.status < 500);
 
 function createClient(): QueryClient {
-  const onError = (error: Error) => noticeEnd(client, error);
+  const onError = (error: Error) => {
+    noticeEnd(client, error);
+    passwordAgain.notice(error);
+  };
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),
     mutationCache: new MutationCache({ onError }),

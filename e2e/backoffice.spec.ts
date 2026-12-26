@@ -228,8 +228,7 @@ test("turns an app off only after asking", async ({ page, api }) => {
     page.getByText("No one can log in to this app").first()
   ).toBeVisible();
   await button(page, "Restore").click();
-  await expect(page.getByText("Suspend access", { exact: true })
-  ).toBeVisible();
+  await expect(page.getByText("Suspend access", { exact: true })).toBeVisible();
   expect(api.logins.is_active).toBe(true);
 });
 
@@ -266,7 +265,13 @@ test("gives credits, and can't take more than there are", async ({
   api,
 }) => {
   await page.goto("/apps/gestao/credits");
-  await page.getByRole("link", { name: /^7/ }).click();
+  // Who is only known by the id still shows
+  await expect(page.getByRole("link", { name: /^c-1/ })).toBeVisible();
+  const search = page.getByLabel("Search by email or ID");
+  await search.fill("ana@");
+  await expect(page.getByRole("link", { name: /^c-1/ })).toHaveCount(0);
+  await page.getByRole("link", { name: /^ana@example.com/ }).click();
+  await expect(page.getByText("ID 7 · Account in gestao")).toBeVisible();
   await expect(page.getByText("12 credits")).toBeVisible();
   // One of the free ones and one of the others
   await expect(page.getByText("-2")).toBeVisible();

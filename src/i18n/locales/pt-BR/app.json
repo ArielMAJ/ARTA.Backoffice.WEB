@@ -186,7 +186,7 @@
     "action": "Adicionar operação",
     "wrongAmount": "Informe um número inteiro de até 1.000.000.",
     "owners": "Contas",
-    "search": "Buscar por ID",
+    "search": "Buscar por e-mail ou ID",
     "used_one": "{{count}} crédito em 30 dias. Último uso: {{date}}",
     "used_other": "{{count}} créditos em 30 dias. Último uso: {{date}}",
     "used_zero": "Nenhum crédito em 30 dias. Último uso: {{date}}",
@@ -199,7 +199,7 @@
     "allLimitTip": "Máximo de créditos que todas as contas, juntas, podem usar por dia, para conter o custo do aplicativo. Deixe em branco para não limitar.",
     "pricesTip": "Operações fora da lista custam 1 crédito.",
     "actionTip": "Informe o nome exatamente como consta no código do aplicativo.",
-    "ownersTip": "Usuários ou empresas, identificados pelo ID no aplicativo."
+    "ownersTip": "Usuários ou empresas do aplicativo. Uma empresa aparece com o e-mail de quem a criou."
   },
   "owner": {
     "of": "Conta em {{app}}",

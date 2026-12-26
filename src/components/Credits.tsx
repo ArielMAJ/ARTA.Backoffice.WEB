@@ -234,9 +234,10 @@ function OwnersPanel({ app }: { app: string }) {
                 >
                   <View style={{ flex: 1 }}>
                     <Text kind="strong" numberOfLines={1}>
-                      {owner.id}
+                      {owner.account?.email ?? owner.id}
                     </Text>
                     <Text kind="small" tone="muted">
+                      {owner.account && `ID ${owner.id} · `}
                       {owner.last_used_at
                         ? t("credits.used", {
                             count: owner.used,

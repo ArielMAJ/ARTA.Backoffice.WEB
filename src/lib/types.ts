@@ -128,8 +128,17 @@ export interface Usage {
   without_cost: number;
 }
 
+/** Who logs in to the app */
+export interface Account {
+  id: number;
+  name: string;
+  email: string;
+}
+
 export interface OwnerRow {
   id: string;
+  /** Whose it is, or null when only the id is known */
+  account?: Account | null;
   credits: number;
   used: number;
   last_used_at: string | null;
@@ -152,6 +161,7 @@ export interface CreditLine {
 
 export interface Owner {
   id: string;
+  account?: Account | null;
   credits: number;
   allowance: number;
   allowance_left: number;

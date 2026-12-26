@@ -28,7 +28,7 @@ test("asks for the login, and comes back to the same page", async ({
 test("who isn't in the list sees their id", async ({ page, api }) => {
   api.isIn = false;
   await page.goto("/login#problem=NOT_ADMIN&id=abc-123");
-  await expect(page.getByText("isn't in the list")).toBeVisible();
+  await expect(page.getByText("is not authorized")).toBeVisible();
   await expect(page.getByText("abc-123")).toBeVisible();
   expect(page.url()).not.toContain("problem");
 });
@@ -47,26 +47,28 @@ test("says when the login ended, in the next thing that is done", async ({
   api,
 }) => {
   await page.goto("/apps/gestao/features");
-  await page.getByRole("button", { name: "Change emails" }).click();
-  await page.getByRole("switch", { name: "On" }).click();
+  await page.getByRole("button", { name: "Edit emails" }).click();
+  await page.getByRole("switch", { name: "Active" }).click();
   api.broken = { status: 401, code: "REPLACED" };
   await button(page, "Save").click();
-  await expect(page.getByText("You logged in somewhere else")).toBeVisible();
+  await expect(page.getByText("Your session was ended")).toBeVisible();
 });
 
 test("turns a feature on for some", async ({ page, api }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Gestão/ }).click();
   await page.getByRole("radio", { name: "Features" }).click();
-  await page.getByRole("button", { name: "Change emails" }).click();
-  await page.getByRole("switch", { name: "On" }).click();
-  await page.getByRole("radio", { name: "Chosen" }).click();
-  await page.getByLabel("Always have it").fill("ana@example.com");
+  await page.getByRole("button", { name: "Edit emails" }).click();
+  await page.getByRole("switch", { name: "Active" }).click();
+  await page.getByRole("radio", { name: "Selected" }).click();
+  await page
+    .getByLabel("Always included", { exact: true })
+    .fill("ana@example.com");
   await button(page, "Add").click();
   await button(page, "Save").click();
-  await expect(
-    page.getByRole("button", { name: "Change emails" })
-  ).toContainText("On for 1 chosen");
+  await expect(page.getByRole("button", { name: "Edit emails" })).toContainText(
+    "Active for 1 selected user"
+  );
   expect(api.sent).toEqual([
     {
       method: "PUT",
@@ -84,11 +86,11 @@ test("turns a feature on for some", async ({ page, api }) => {
 
 test("deletes a feature only after asking", async ({ page, api }) => {
   await page.goto("/apps/gestao/features");
-  const emails = button(page, "Change emails");
+  const emails = button(page, "Edit emails");
   await emails.click();
   await button(page, "Delete").click();
   await expect(page.getByText("Delete emails?")).toBeVisible();
-  await button(page, "Go back").click();
+  await button(page, "Cancel").click();
   await expect(page.getByText("Delete emails?")).toHaveCount(0);
   expect(api.sent).toEqual([]);
 
@@ -97,6 +99,7 @@ test("deletes a feature only after asking", async ({ page, api }) => {
   api.broken = { status: 503, code: "SERVICE_UNAVAILABLE" };
   await button(page, "Delete feature").click();
   await expect(page.getByText("Delete emails?")).toHaveCount(0);
+  await expect(page.getByText("The service did not respond")).toBeVisible();
   await expect(button(page, "Save")).toBeVisible();
   expect(api.features).toHaveLength(1);
 
@@ -112,7 +115,7 @@ test("deletes a feature only after asking", async ({ page, api }) => {
   });
 
   // One that was never changed has nothing to delete
-  await page.getByLabel("Another feature").fill("new-one");
+  await page.getByLabel("Add a feature", { exact: true }).fill("new-one");
   await button(page, "Configure").click();
   await expect(button(page, "Save")).toBeVisible();
   await expect(button(page, "Delete")).toHaveCount(0);
@@ -121,8 +124,10 @@ test("deletes a feature only after asking", async ({ page, api }) => {
 test("creates an app, and shows its keys only once", async ({ page, api }) => {
   await page.goto("/");
   await button(page, "New app").click();
-  await page.getByLabel("Id of the app").fill("Loja São João");
-  await expect(page.getByLabel("Id of the app")).toHaveValue("loja-sao-joao");
+  await page.getByLabel("App ID", { exact: true }).fill("Loja São João");
+  await expect(page.getByLabel("App ID", { exact: true })).toHaveValue(
+    "loja-sao-joao"
+  );
   // The logins need more than an id
   await expect(button(page, "Create app")).toBeDisabled();
   await page.getByLabel("Name", { exact: true }).fill("Loja São João");
@@ -131,7 +136,7 @@ test("creates an app, and shows its keys only once", async ({ page, api }) => {
   await expect(page.getByText("logins_first")).toBeVisible();
   await expect(page.getByText("credits_first")).toBeVisible();
   await expect(page.getByText("flags_first")).toBeVisible();
-  await button(page, "I saved it").click();
+  await button(page, "Confirm and close").click();
   await expect(page).toHaveURL(/\/apps\/loja-sao-joao\/keys/);
   await expect(page.getByText("credits_first")).toHaveCount(0);
   expect(api.sent[0].body).toEqual({
@@ -146,10 +151,10 @@ test("changes a key without stopping the app", async ({ page, api }) => {
   await page.goto("/apps/gestao/keys");
   await button(page, "New key").nth(1).click();
   await expect(page.getByText("credits_second")).toBeVisible();
-  await button(page, "I saved it").click();
+  await button(page, "Confirm and close").click();
   // The logins come first, with two
   await button(page, "Revoke").nth(2).click();
-  await expect(page.getByText("stops at once")).toBeVisible();
+  await expect(page.getByText("loses access immediately")).toBeVisible();
   await button(page, "Revoke").last().click();
   await expect.poll(() => api.keys.map(({ id }) => id)).toEqual([2]);
 });
@@ -163,17 +168,17 @@ test("turns the ARTA login on, with the usual address already written", async ({
   await page.getByRole("link", { name: /Gestão/ }).click();
   await expect(button(page, "Save")).toBeDisabled();
   await page.getByRole("switch", { name: "ARTA account" }).click();
-  const back = page.getByLabel("Address 1 to come back to");
+  const back = page.getByLabel("Authorized address 1");
   await expect(back).toHaveValue("https://gestao.test/login/arta");
-  await button(page, "Another address").click();
+  await button(page, "Add address").click();
   await page
-    .getByLabel("Address 2 to come back to")
+    .getByLabel("Authorized address 2")
     .fill("https://api.gestao.test/login/arta");
   await button(page, "Remove address 1").click();
   await expect(back).toHaveValue("https://api.gestao.test/login/arta");
   await button(page, "Save").click();
-  await expect(page.getByText("Everything is saved")).toBeVisible();
-  await expect(page.getByText("Ways to log in: Email and")).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
+  await expect(page.getByText("Login methods: Email and")).toBeVisible();
   expect(api.sent).toEqual([
     {
       method: "PUT",
@@ -202,28 +207,29 @@ test("says what is wrong in the logins, and undoes it", async ({
 }) => {
   await page.goto("/apps/gestao/logins");
   await page.getByRole("switch", { name: "Email and password" }).click();
-  await expect(page.getByText("Choose at least one way")).toBeVisible();
+  await expect(page.getByText("Select at least one login")).toBeVisible();
   await expect(button(page, "Save")).toBeDisabled();
-  await button(page, "Undo").click();
+  await button(page, "Discard").click();
   await page.getByLabel("Address", { exact: true }).fill("gestao.test");
   await button(page, "Save").click();
-  await expect(page.getByText("Write only the site")).toBeVisible();
-  await button(page, "Undo").click();
-  await expect(page.getByText("Write only the site")).toHaveCount(0);
+  await expect(page.getByText("Enter only the main address")).toBeVisible();
+  await button(page, "Discard").click();
+  await expect(page.getByText("Enter only the main address")).toHaveCount(0);
   expect(api.logins.url).toBe("https://gestao.test");
 });
 
 test("turns an app off only after asking", async ({ page, api }) => {
   await page.goto("/apps/gestao/logins");
-  await button(page, "Turn off").click();
-  await expect(page.getByText("nobody can log in until")).toBeVisible();
+  await button(page, "Suspend").click();
+  await expect(page.getByText("no one can log in until")).toBeVisible();
   expect(api.logins.is_active).toBe(true);
-  await button(page, "Turn off").last().click();
+  await button(page, "Suspend").last().click();
   await expect(
-    page.getByText("nobody can log in to this app").first()
+    page.getByText("No one can log in to this app").first()
   ).toBeVisible();
-  await button(page, "Turn on").click();
-  await expect(page.getByText("Stop the logins")).toBeVisible();
+  await button(page, "Restore").click();
+  await expect(page.getByText("Suspend access", { exact: true })
+  ).toBeVisible();
   expect(api.logins.is_active).toBe(true);
 });
 
@@ -235,19 +241,19 @@ test("an older server leaves the logins in the site of ARTA", async ({
   api.services = ["credits", "flags"];
   await page.goto("/apps/gestao/features");
   await expect(page.getByText("emails")).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Logins" })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "Access" })).toHaveCount(0);
   if (isMobile) await button(page, "Menu").click();
-  await expect(page.getByRole("link", { name: "Logins" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Access" })).toBeVisible();
 });
 
 test("changes the rules of the credits", async ({ page, api }) => {
   await page.goto("/apps/gestao/credits");
   await expect(page.getByText("$0.01").first()).toBeVisible();
   await expect(button(page, "Save")).toBeDisabled();
-  await page.getByLabel("Most in a day, everyone together").fill("1e5");
-  await expect(page.getByText("Use only a whole number")).toBeVisible();
+  await page.getByLabel("Total daily limit", { exact: true }).fill("1e5");
+  await expect(page.getByText("Enter a whole number")).toBeVisible();
   await expect(button(page, "Save")).toBeDisabled();
-  await page.getByLabel("Most in a day, everyone together").fill("200");
+  await page.getByLabel("Total daily limit", { exact: true }).fill("200");
   await page.getByLabel("photo").fill("3");
   await button(page, "Save").click();
   await expect.poll(() => api.rules.project_daily_limit).toBe(200);
@@ -264,11 +270,11 @@ test("gives credits, and can't take more than there are", async ({
   await expect(page.getByText("12 credits")).toBeVisible();
   // One of the free ones and one of the others
   await expect(page.getByText("-2")).toBeVisible();
-  await button(page, "Give").click();
+  await button(page, "Add").click();
   await expect(page.getByText("62 credits")).toBeVisible();
-  await page.getByLabel("Amount").fill("63");
-  await button(page, "Take back").click();
-  await expect(page.getByText("doesn't have that many")).toBeVisible();
+  await page.getByLabel("Amount", { exact: true }).fill("63");
+  await button(page, "Remove").click();
+  await expect(page.getByText("exceeds the credits available")).toBeVisible();
   expect(api.credits).toBe(62);
   await button(page, "Back").click();
   await expect(page).toHaveURL(/\/apps\/gestao\/credits$/);
@@ -277,7 +283,7 @@ test("gives credits, and can't take more than there are", async ({
 test("one service down doesn't stop the others", async ({ page, api }) => {
   api.unavailable = ["credits"];
   await page.goto("/apps/gestao/credits");
-  await expect(page.getByText("can't be reached now")).toBeVisible();
+  await expect(page.getByText("temporarily unavailable")).toBeVisible();
   await page.getByRole("radio", { name: "Features" }).click();
   await expect(page.getByText("emails")).toBeVisible();
 });
@@ -331,7 +337,7 @@ test("turns each kind of email off and on", async ({ page, api }) => {
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "Alerts" }).click();
   const on = page.getByRole("switch", {
-    name: "Email me about each new account",
+    name: "New accounts",
   });
   await expect(on).toBeChecked();
   await on.click();
@@ -342,7 +348,7 @@ test("turns each kind of email off and on", async ({ page, api }) => {
   await on.click();
   await expect.poll(() => api.alerts).toEqual({ signups: true, limits: true });
   const limits = page.getByRole("switch", {
-    name: "Email me when an app reaches a limit",
+    name: "Limits reached",
   });
   await limits.click();
   await expect.poll(() => api.alerts).toEqual({ signups: true, limits: false });
@@ -353,29 +359,29 @@ test("turns each kind of email off and on", async ({ page, api }) => {
 test("goes back when the emails can't be turned off", async ({ page, api }) => {
   await page.goto("/alerts");
   const on = page.getByRole("switch", {
-    name: "Email me about each new account",
+    name: "New accounts",
   });
   await expect(on).toBeChecked();
   api.broken = { status: 503, code: "ALERTS_NOT_SET" };
   await on.click();
-  await expect(page.getByText("aren't available yet")).toBeVisible();
+  await expect(page.getByText("not available at the moment")).toBeVisible();
   await expect(on).toBeChecked();
 });
 
 test("chooses who can use an app, and how many", async ({ page, api }) => {
   await page.goto("/");
   await expect(page.getByText("12 accounts")).toBeVisible();
-  await expect(page.getByText("3 people logged in")).toBeVisible();
+  await expect(page.getByText("3 connected users")).toBeVisible();
   await page.goto("/apps/gestao/logins");
   await expect(page.getByRole("heading", { name: "Gestão" })).toBeVisible();
   const registers = page.getByRole("radiogroup", {
-    name: "Who can create an account",
+    name: "Who can register",
   });
   const invited = page.getByRole("textbox", { name: /Invited emails/ });
-  await registers.getByRole("radio", { name: "Nobody" }).click();
-  await expect(page.getByText("No new accounts. Who already")).toBeVisible();
+  await registers.getByRole("radio", { name: "No one" }).click();
+  await expect(page.getByText("Registration is closed")).toBeVisible();
   await registers.getByRole("radio", { name: "Invited" }).click();
-  await expect(page.getByText("Add at least one email")).toBeVisible();
+  await expect(page.getByText("Add at least one invited email")).toBeVisible();
   await expect(button(page, "Save")).toBeDisabled();
   await invited.fill("Bia@Example.com; ana@example.com, wrong");
   await button(page, "Add 2").click();
@@ -383,12 +389,12 @@ test("chooses who can use an app, and how many", async ({ page, api }) => {
   await invited.fill("caio@example.com");
   await button(page, "Add").click();
   await button(page, "Remove caio@example.com").click();
-  await page.getByLabel("Maximum number of accounts").fill("50");
-  await page.getByLabel("Maximum people at the same time").fill("0");
+  await page.getByLabel("Account limit", { exact: true }).fill("50");
+  await page.getByLabel("Simultaneous user limit", { exact: true }).fill("0");
   await expect(page.getByText("Check the limits")).toBeVisible();
-  await page.getByLabel("Maximum people at the same time").fill("5");
+  await page.getByLabel("Simultaneous user limit", { exact: true }).fill("5");
   await button(page, "Save").click();
-  await expect(page.getByText("Everything is saved")).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
   expect(api.sent[0].body).toMatchObject({
     access: {
       who_registers: "list",
@@ -406,10 +412,10 @@ test("an app that keeps its own logins has no count of who is in", async ({
 }) => {
   api.logins.methods = ["arta"];
   await page.goto("/apps/gestao/logins");
-  await expect(page.getByText("keeps its own logins")).toBeVisible();
-  await expect(page.getByLabel("Maximum people at the same time")).toHaveCount(
-    0
-  );
+  await expect(page.getByText("manages its own sessions")).toBeVisible();
+  await expect(
+    page.getByLabel("Simultaneous user limit", { exact: true })
+  ).toHaveCount(0);
 });
 
 test("asks for the password again, and keeps what was being written", async ({
@@ -420,11 +426,9 @@ test("asks for the password again, and keeps what was being written", async ({
   await page.goto("/apps/gestao/logins");
   await page.getByLabel("Name", { exact: true }).fill("Gestão nova");
   await button(page, "Save").click();
-  await expect(
-    page.getByText("Write your password again").first()
-  ).toBeVisible();
+  await expect(page.getByText("Confirm your password").first()).toBeVisible();
   const asked = page.waitForRequest((one) => one.url().includes(":3000/login"));
-  await button(page, "Go to ARTA").click();
+  await button(page, "Continue").click();
   const address = new URL((await asked).url());
   expect(address.searchParams.get("return_to")).toBe("/apps/gestao/logins");
   expect(address.searchParams.get("again")).toBe("true");
@@ -434,9 +438,9 @@ test("asks for the password again, and keeps what was being written", async ({
     "Gestão nova"
   );
   await button(page, "Save").click();
-  await expect(page.getByText("Everything is saved")).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Everything is saved")).toBeVisible();
+  await expect(page.getByText("All changes saved")).toBeVisible();
 });
 
 test("an app being added is still there after the password", async ({
@@ -446,18 +450,41 @@ test("an app being added is still there after the password", async ({
   api.isOld = true;
   await page.goto("/");
   await button(page, "New app").click();
-  await page.getByLabel("Id of the app").fill("loja");
+  await page.getByLabel("App ID", { exact: true }).fill("loja");
   await page.getByLabel("Name", { exact: true }).fill("Loja");
   await page.getByLabel("Address", { exact: true }).fill("https://loja.test");
   await button(page, "Create app").click();
-  await expect(button(page, "Go to ARTA")).toBeVisible();
+  await expect(button(page, "Continue")).toBeVisible();
   api.isOld = false;
   await page.goto("/");
-  await expect(page.getByLabel("Id of the app")).toHaveValue("loja");
+  await expect(page.getByLabel("App ID", { exact: true })).toHaveValue("loja");
   await button(page, "Create app").click();
   await expect(page.getByText("logins_first")).toBeVisible();
-  await button(page, "I saved it").click();
+  await button(page, "Confirm and close").click();
   await page.goto("/");
   await expect(button(page, "New app")).toBeVisible();
-  await expect(page.getByLabel("Id of the app")).toHaveCount(0);
+  await expect(page.getByLabel("App ID", { exact: true })).toHaveCount(0);
+});
+
+test("explains each thing only when it is asked", async ({ page, api }) => {
+  expect(api.isIn).toBe(true);
+  await page.goto("/apps/gestao/logins");
+  const limit = page.getByLabel("Account limit", { exact: true });
+  await expect(limit).toHaveAttribute("placeholder", "No limit");
+  const about = page.getByText("does not remove existing accounts");
+  await expect(about).toHaveCount(0);
+  await button(page, "Help: Account limit").click();
+  await expect(about).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(about).toHaveCount(0);
+
+  // The question mark by a switch doesn't turn it on or off
+  await page.goto("/alerts");
+  const on = page.getByRole("switch", { name: "New accounts" });
+  await expect(on).toBeChecked();
+  await button(page, "Help: New accounts").click();
+  await expect(page.getByText("Sent for each registration")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(on).toBeChecked();
+  expect(api.sent).toEqual([]);
 });

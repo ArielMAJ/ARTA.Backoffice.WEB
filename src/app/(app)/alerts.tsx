@@ -17,7 +17,7 @@ export default function AlertsPage() {
                 <Toggle
                   key={kind}
                   label={t(`alerts.${kind}`)}
-                  hint={t(`alerts.${kind}Hint`)}
+                  tip={t(`alerts.${kind}Tip`)}
                   // Moves at once, and goes back if it isn't saved
                   value={
                     { ...found, ...(change.isPending && change.variables) }[

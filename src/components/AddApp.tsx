@@ -106,17 +106,19 @@ function Form({ open, onClose }: { open: boolean; onClose: () => void }) {
         <>
           <Field
             label={t("apps.id")}
+            tip={t("apps.idTip")}
             hint={t("apps.idHint")}
             autoCapitalize="none"
             autoCorrect={false}
             value={id}
             onChangeText={(text) => set({ id: cleanId(text) })}
           />
+          <Text kind="strong">{t("apps.services")}</Text>
           {all.map((service) => (
             <Toggle
               key={service}
               label={t(`services.${service}`)}
-              hint={t(`services.${service}Text`)}
+              tip={t(`services.${service}Text`)}
               value={chosen.includes(service)}
               onChange={(on) =>
                 set({

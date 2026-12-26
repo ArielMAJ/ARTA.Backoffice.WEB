@@ -15,7 +15,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     login["/login"] --> apps["/ every app"]
-    apps --- alerts["/alerts<br>an email at each new account"]
+    apps --- alerts["/alerts<br>emails about new accounts and limits"]
     apps --> logins["/apps/id/logins<br>types of login, who gets in, how many"]
     apps --> features["/apps/id/features"]
     apps --> credits["/apps/id/credits<br>use, cost, accounts, rules"]

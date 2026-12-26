@@ -278,8 +278,10 @@
   "alerts": {
     "title": "Alerts",
     "text": "Emails to you about what happens in the apps.",
-    "accountsOn": "Email me about each new account",
-    "accountsOnHint": "It goes out as soon as someone registers in any app, with who it is, how they registered, and from where."
+    "signups": "Email me about each new account",
+    "signupsHint": "It goes out as soon as someone registers in any app, with who it is, how they registered, and from where.",
+    "limits": "Email me when an app reaches a limit",
+    "limitsHint": "Of accounts, or of people logged in at the same time. At most once a day for each limit."
   },
   "again": {
     "title": "Write your password again",

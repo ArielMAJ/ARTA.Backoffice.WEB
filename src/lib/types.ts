@@ -164,4 +164,6 @@ export interface Owner {
 export interface Alerts {
   /** An email to the owner at each new account */
   signups: boolean;
+  /** And when an app reaches one of its limits */
+  limits: boolean;
 }

@@ -283,8 +283,10 @@
   "alerts": {
     "title": "Alertas",
     "text": "E-mails para você sobre o que acontece nos aplicativos.",
-    "accountsOn": "Me avisar de cada conta nova",
-    "accountsOnHint": "O e-mail sai assim que alguém se cadastra em qualquer aplicativo, com quem é, como se cadastrou e de onde."
+    "signups": "Me avisar de cada conta nova",
+    "signupsHint": "O e-mail sai assim que alguém se cadastra em qualquer aplicativo, com quem é, como se cadastrou e de onde.",
+    "limits": "Me avisar quando um aplicativo atingir um limite",
+    "limitsHint": "De contas, ou de pessoas ao mesmo tempo. No máximo uma vez por dia para cada limite."
   },
   "again": {
     "title": "Escreva sua senha de novo",

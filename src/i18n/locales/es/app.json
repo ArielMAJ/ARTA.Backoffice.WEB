@@ -278,8 +278,10 @@
   "alerts": {
     "title": "Alertas",
     "text": "Correos para ti sobre lo que pasa en las aplicaciones.",
-    "accountsOn": "Avisarme de cada cuenta nueva",
-    "accountsOnHint": "El correo sale en cuanto alguien se registra en cualquier aplicación, con quién es, cómo se registró y desde dónde."
+    "signups": "Avisarme de cada cuenta nueva",
+    "signupsHint": "El correo sale en cuanto alguien se registra en cualquier aplicación, con quién es, cómo se registró y desde dónde.",
+    "limits": "Avisarme cuando una aplicación llegue a un límite",
+    "limitsHint": "De cuentas, o de personas a la vez. Como máximo una vez al día por cada límite."
   },
   "again": {
     "title": "Escribe tu contraseña otra vez",

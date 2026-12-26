@@ -13,15 +13,22 @@ export default function AlertsPage() {
         {(found) => (
           <>
             <Panel>
-              <Toggle
-                label={t("alerts.accountsOn")}
-                hint={t("alerts.accountsOnHint")}
-                // Moves at once, and goes back if it isn't saved
-                value={(change.isPending ? change.variables : found).signups}
-                onChange={(signups) => {
-                  if (!change.isPending) change.mutate({ signups });
-                }}
-              />
+              {(["signups", "limits"] as const).map((kind) => (
+                <Toggle
+                  key={kind}
+                  label={t(`alerts.${kind}`)}
+                  hint={t(`alerts.${kind}Hint`)}
+                  // Moves at once, and goes back if it isn't saved
+                  value={
+                    { ...found, ...(change.isPending && change.variables) }[
+                      kind
+                    ]
+                  }
+                  onChange={(isOn) => {
+                    if (!change.isPending) change.mutate({ [kind]: isOn });
+                  }}
+                />
+              ))}
             </Panel>
             {change.error && <Notice>{change.error.message}</Notice>}
           </>

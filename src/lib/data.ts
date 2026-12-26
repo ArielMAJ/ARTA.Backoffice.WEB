@@ -114,7 +114,10 @@ export const useAlerts = () =>
   useQuery({ queryKey: ALERTS, queryFn: () => call<Alerts>("/alerts") });
 
 export const useChangeAlerts = () =>
-  useSend<Alerts>((body) => ["/alerts", { method: "PUT", body }], ALERTS);
+  useSend<Partial<Alerts>>(
+    (body) => ["/alerts", { method: "PUT", body }],
+    ALERTS
+  );
 
 export const useAddApp = () =>
   useSend<

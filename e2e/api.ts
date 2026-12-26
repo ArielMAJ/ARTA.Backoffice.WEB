@@ -57,7 +57,7 @@ export class FakeApi {
   };
   /** The password was written long ago */
   isOld = false;
-  alerts = { signups: true };
+  alerts = { signups: true, limits: true };
   changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 
   constructor(private page: Page) {}

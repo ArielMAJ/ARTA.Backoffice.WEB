@@ -288,10 +288,7 @@ test.describe("Portuguese, in the dark", () => {
   });
 });
 
-test("turns the emails about new accounts off and on", async ({
-  page,
-  api,
-}) => {
+test("turns each kind of email off and on", async ({ page, api }) => {
   await page.goto("/");
   const menu = button(page, "Menu");
   await expect(page.getByRole("link", { name: /Gestão/ })).toBeVisible();
@@ -303,11 +300,18 @@ test("turns the emails about new accounts off and on", async ({
   await expect(on).toBeChecked();
   await on.click();
   await expect(on).not.toBeChecked();
-  await expect.poll(() => api.alerts).toEqual({ signups: false });
+  await expect.poll(() => api.alerts).toEqual({ signups: false, limits: true });
   await page.reload();
   await expect(on).not.toBeChecked();
   await on.click();
-  await expect.poll(() => api.alerts).toEqual({ signups: true });
+  await expect.poll(() => api.alerts).toEqual({ signups: true, limits: true });
+  const limits = page.getByRole("switch", {
+    name: "Email me when an app reaches a limit",
+  });
+  await limits.click();
+  await expect.poll(() => api.alerts).toEqual({ signups: true, limits: false });
+  await expect(limits).not.toBeChecked();
+  await expect(on).toBeChecked();
 });
 
 test("goes back when the emails can't be turned off", async ({ page, api }) => {

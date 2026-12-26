@@ -27,7 +27,7 @@ export function sayError(code: string, seconds = 0): string {
 type Query = Record<string, string | number | boolean | null | undefined>;
 
 export interface Request {
-  method?: "GET" | "POST" | "PUT";
+  method?: "GET" | "POST" | "PUT" | "DELETE";
   query?: Query;
   /** Sent as JSON */
   body?: unknown;

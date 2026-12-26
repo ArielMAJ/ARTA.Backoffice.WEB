@@ -1,6 +1,6 @@
 # ARTA.Backoffice.WEB
 
-One site to take care of every app of ARTA: turn features on and off, change credits, prices and limits, choose how people log in to each app, see how much each one uses and what it really costs, create apps and their keys, and choose when an email tells about new accounts, traffic and errors.
+One site to take care of every app of ARTA: turn features on and off, delete the old ones, change credits, prices and limits, choose how people log in to each app, see how much each one uses and what it really costs, create apps and their keys, and choose when an email tells about new accounts, traffic and errors.
 
 It is made with React Native (Expo) for browsers, and needs [ARTA.Backoffice.API](https://github.com/ArielMAJ/ARTA.Backoffice.API), which talks to [ARTA.SSO](https://github.com/ArielMAJ/ARTA.SSO), [ARTA.Credits](https://github.com/ArielMAJ/ARTA.Credits) and [ARTA.Flags](https://github.com/ArielMAJ/ARTA.Flags).
 

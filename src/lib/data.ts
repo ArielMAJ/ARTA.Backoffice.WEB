@@ -182,6 +182,13 @@ export const useChangeFeature = (app: string) =>
     APPS
   );
 
+export const useDeleteFeature = (app: string) =>
+  useSend<string>(
+    (key) => [at(app, `flags/${key}`), { method: "DELETE" }],
+    featuresOf(app),
+    APPS
+  );
+
 export const useChangeRules = (app: string) =>
   useSend<CreditRules>(
     (body) => [at(app, "credits/rules"), { method: "PUT", body }],

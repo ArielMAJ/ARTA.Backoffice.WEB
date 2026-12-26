@@ -70,7 +70,7 @@ export class FakeApi {
       "Access-Control-Allow-Origin": "http://localhost:5173",
       "Access-Control-Allow-Credentials": "true",
       "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Allow-Methods": "GET, POST, PUT",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE",
     };
     const method = request.method();
     if (method === "OPTIONS") return route.fulfill({ status: 204, headers });
@@ -157,6 +157,9 @@ export class FakeApi {
       case "PUT /apps/gestao/flags/emails":
         this.features = [{ ...this.features[0], ...body }];
         return [200, this.features[0]];
+      case "DELETE /apps/gestao/flags/emails":
+        this.features = [];
+        return [204];
       case "GET /apps/gestao/flags/emails/changes":
         return [200, this.features];
       case "GET /apps/gestao/credits/rules":

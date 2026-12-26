@@ -1,7 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { useChangeFeature, useFeatureChanges, useFeatures } from "@/lib/data";
+import {
+  useChangeFeature,
+  useDeleteFeature,
+  useFeatureChanges,
+  useFeatures,
+} from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
 import { rulesOf, whoHas } from "@/lib/features";
 import { useTheme } from "@/lib/theme";
@@ -11,6 +16,7 @@ import { Reveal } from "./motion";
 import {
   Button,
   Choice,
+  ConfirmSheet,
   Fetched,
   Field,
   Icon,
@@ -104,7 +110,7 @@ export function FeaturesPart({ app }: { app: string }) {
               name={open}
               feature={all.find(({ key }) => key === open)}
               onClose={() => setOpen(null)}
-              onSaved={() => {
+              onDone={() => {
                 setOpen(null);
                 setName("");
               }}
@@ -127,19 +133,23 @@ function FeatureSheet({
   name,
   feature,
   onClose,
-  onSaved,
+  onDone,
 }: {
   app: string;
   name: string;
   /** Missing when nobody ever changed it */
   feature: Feature | undefined;
   onClose: () => void;
-  onSaved: () => void;
+  /** Saved or deleted */
+  onDone: () => void;
 }) {
   const { t } = useTranslation();
   const saved = feature ? rulesOf(feature) : OFF;
   const [rules, setRules] = useState(saved);
   const change = useChangeFeature(app);
+  const remove = useDeleteFeature(app);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const error = change.error ?? remove.error;
   const set = (next: Partial<FeatureRules>) => setRules({ ...rules, ...next });
   return (
     <Sheet
@@ -148,8 +158,20 @@ function FeatureSheet({
       onClose={onClose}
       footer={
         <>
-          {change.error && <Notice>{change.error.message}</Notice>}
+          {error && <Notice>{error.message}</Notice>}
           <Row style={{ justifyContent: "flex-end" }}>
+            {feature && (
+              <Button
+                kind="danger"
+                icon="trash-2"
+                label={t("features.delete")}
+                disabled={change.isPending}
+                onPress={() => {
+                  change.reset();
+                  setIsDeleting(true);
+                }}
+              />
+            )}
             <Text tone="muted" kind="small" style={{ flex: 1 }}>
               {whoHas(rules)}
             </Text>
@@ -161,7 +183,7 @@ function FeatureSheet({
               }
               busy={change.isPending}
               onPress={() =>
-                change.mutate({ key: name, rules }, { onSuccess: onSaved })
+                change.mutate({ key: name, rules }, { onSuccess: onDone })
               }
             />
           </Row>
@@ -216,6 +238,20 @@ function FeatureSheet({
         onChange={(excluded_users) => set({ excluded_users })}
       />
       {feature && <History app={app} name={name} />}
+      <ConfirmSheet
+        open={isDeleting}
+        title={t("features.deleteTitle", { name })}
+        message={t("features.deleteText")}
+        action={t("features.deleteIt")}
+        busy={remove.isPending}
+        onClose={() => setIsDeleting(false)}
+        onConfirm={() =>
+          remove.mutate(name, {
+            onSuccess: onDone,
+            onError: () => setIsDeleting(false),
+          })
+        }
+      />
     </Sheet>
   );
 }

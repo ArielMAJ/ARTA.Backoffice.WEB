@@ -82,6 +82,42 @@ test("turns a feature on for some", async ({ page, api }) => {
   ]);
 });
 
+test("deletes a feature only after asking", async ({ page, api }) => {
+  await page.goto("/apps/gestao/features");
+  const emails = button(page, "Change emails");
+  await emails.click();
+  await button(page, "Delete").click();
+  await expect(page.getByText("Delete emails?")).toBeVisible();
+  await button(page, "Go back").click();
+  await expect(page.getByText("Delete emails?")).toHaveCount(0);
+  expect(api.sent).toEqual([]);
+
+  // What failed is said, and the feature is still there
+  await button(page, "Delete").click();
+  api.broken = { status: 503, code: "SERVICE_UNAVAILABLE" };
+  await button(page, "Delete feature").click();
+  await expect(page.getByText("Delete emails?")).toHaveCount(0);
+  await expect(button(page, "Save")).toBeVisible();
+  expect(api.features).toHaveLength(1);
+
+  api.broken = null;
+  await button(page, "Delete").click();
+  await button(page, "Delete feature").click();
+  await expect(button(page, "Save")).toHaveCount(0);
+  await expect(emails).toHaveCount(0);
+  expect(api.features).toEqual([]);
+  expect(api.sent.at(-1)).toMatchObject({
+    method: "DELETE",
+    path: "/apps/gestao/flags/emails",
+  });
+
+  // One that was never changed has nothing to delete
+  await page.getByLabel("Another feature").fill("new-one");
+  await button(page, "Configure").click();
+  await expect(button(page, "Save")).toBeVisible();
+  await expect(button(page, "Delete")).toHaveCount(0);
+});
+
 test("creates an app, and shows its keys only once", async ({ page, api }) => {
   await page.goto("/");
   await button(page, "New app").click();

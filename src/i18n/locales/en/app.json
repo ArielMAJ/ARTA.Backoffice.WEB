@@ -49,7 +49,11 @@
     "otherHint": "One that was never changed isn't in the list. Write its name as in the code of the app.",
     "configure": "Configure",
     "person": "Email or id, as the app writes it",
-    "removeOne": "Remove {{person}}"
+    "removeOne": "Remove {{person}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteIt": "Delete feature",
+    "deleteText": "It is turned off for everyone, and its rules and history are lost. If the app still uses it, you can add it again by its name."
   },
   "preferences": {
     "title": "Language and appearance",

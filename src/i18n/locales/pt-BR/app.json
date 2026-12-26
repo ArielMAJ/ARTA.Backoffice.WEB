@@ -49,7 +49,11 @@
     "otherHint": "A que nunca foi mudada não está na lista. Escreva o nome como está no código do aplicativo.",
     "configure": "Configurar",
     "person": "Email ou id, como o aplicativo escreve",
-    "removeOne": "Tirar {{person}}"
+    "removeOne": "Tirar {{person}}",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir {{name}}?",
+    "deleteIt": "Excluir função",
+    "deleteText": "Ela fica desligada para todos, e suas regras e seu histórico se perdem. Se o aplicativo ainda usar essa função, você pode adicioná-la de novo pelo nome."
   },
   "preferences": {
     "title": "Idioma e aparência",

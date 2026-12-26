@@ -97,6 +97,7 @@ test("deletes a feature only after asking", async ({ page, api }) => {
   api.broken = { status: 503, code: "SERVICE_UNAVAILABLE" };
   await button(page, "Delete feature").click();
   await expect(page.getByText("Delete emails?")).toHaveCount(0);
+  await expect(page.getByText("The service didn't answer")).toBeVisible();
   await expect(button(page, "Save")).toBeVisible();
   expect(api.features).toHaveLength(1);
 

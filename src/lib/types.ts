@@ -196,4 +196,6 @@ export interface Alerts extends AlertRules {
   checked_at: string | null;
   /** Why the traffic can't be read */
   problem: "no_token" | "refused" | "no_answer" | null;
+  /** Why the last email didn't go */
+  mail_problem: "no_mail" | "mail_refused" | "mail_no_answer" | null;
 }

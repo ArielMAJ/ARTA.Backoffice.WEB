@@ -284,7 +284,7 @@
     "title": "Alertas",
     "text": "E-mails sobre contas novas, e sobre acessos ou erros fora do normal.",
     "to": "Os e-mails vão para {{email}}.",
-    "toNobody": "Ninguém recebe esses e-mails ainda. Escreva o endereço na configuração ALERTS_TO do ARTA.Notifications.",
+    "toNobody": "Ninguém recebe esses e-mails ainda. Escreva o endereço na configuração ALERTS_TO do ARTA.Alerts.",
     "accounts": "Contas novas",
     "soFar_one": "{{count}} conta desde o começo, de todos os aplicativos juntos.",
     "soFar_other": "{{count}} contas desde o começo, de todos os aplicativos juntos.",
@@ -314,9 +314,12 @@
     "quietHours": "Horas até o próximo e-mail",
     "quietHoursHint": "Sobre o mesmo problema no mesmo projeto.",
     "problems": {
-      "no_token": "Ainda não dá para ler os acessos. O ARTA.Notifications precisa de um token da Vercel.",
-      "refused": "A Vercel recusou o token do ARTA.Notifications. Ele pode ter vencido. Crie outro.",
-      "no_answer": "A Vercel não respondeu na última verificação. A próxima tentativa é em 15 minutos."
+      "no_token": "Ainda não dá para ler os acessos. O ARTA.Alerts precisa de um token da Vercel.",
+      "refused": "A Vercel recusou o token do ARTA.Alerts. Ele pode ter vencido. Crie outro.",
+      "no_answer": "A Vercel não respondeu na última verificação. A próxima tentativa é em 15 minutos.",
+      "no_mail": "Os e-mails ainda não podem sair. O ARTA.Alerts precisa da chave dele no ARTA.Notifications.",
+      "mail_refused": "O ARTA.Notifications recusou o último e-mail. Confira lá a chave do ARTA.Alerts, e se os relatórios dele podem ir para o seu endereço.",
+      "mail_no_answer": "O último e-mail não saiu. A próxima tentativa é em 15 minutos."
     }
   },
   "again": {

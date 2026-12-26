@@ -80,6 +80,7 @@ export class FakeApi {
     signups_waiting: 7,
     checked_at: DAY as string | null,
     problem: null as string | null,
+    mail_problem: null as string | null,
   };
   changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 

@@ -279,7 +279,7 @@
     "title": "Alerts",
     "text": "Emails about new accounts, and about traffic or errors out of the usual.",
     "to": "The emails go to {{email}}.",
-    "toNobody": "Nobody gets these emails yet. Write the address in the setting ALERTS_TO of ARTA.Notifications.",
+    "toNobody": "Nobody gets these emails yet. Write the address in the setting ALERTS_TO of ARTA.Alerts.",
     "accounts": "New accounts",
     "soFar_one": "{{count}} account since it began, of all the apps together.",
     "soFar_other": "{{count}} accounts since it began, of all the apps together.",
@@ -309,9 +309,12 @@
     "quietHours": "Hours until the next email",
     "quietHoursHint": "About the same problem in the same project.",
     "problems": {
-      "no_token": "The traffic can't be read yet. ARTA.Notifications needs a Vercel token.",
-      "refused": "Vercel refused the token of ARTA.Notifications. It may have expired. Make another one.",
-      "no_answer": "Vercel didn't answer in the last check. It tries again in 15 minutes."
+      "no_token": "The traffic can't be read yet. ARTA.Alerts needs a Vercel token.",
+      "refused": "Vercel refused the token of ARTA.Alerts. It may have expired. Make another one.",
+      "no_answer": "Vercel didn't answer in the last check. It tries again in 15 minutes.",
+      "no_mail": "The emails can't go out yet. ARTA.Alerts needs its key for ARTA.Notifications.",
+      "mail_refused": "ARTA.Notifications refused the last email. Check the key of ARTA.Alerts there, and that its reports can go to your address.",
+      "mail_no_answer": "The last email didn't go out. It tries again in 15 minutes."
     }
   },
   "again": {

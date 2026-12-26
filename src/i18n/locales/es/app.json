@@ -49,7 +49,11 @@
     "otherHint": "La que nunca se cambió no está en la lista. Escribe el nombre como está en el código de la aplicación.",
     "configure": "Configurar",
     "person": "Correo o id, como lo escribe la aplicación",
-    "removeOne": "Quitar {{person}}"
+    "removeOne": "Quitar {{person}}",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar {{name}}?",
+    "deleteIt": "Eliminar función",
+    "deleteText": "Queda apagada para todos, y se pierden sus reglas y su historial. Si la aplicación todavía la usa, puedes añadirla de nuevo por su nombre."
   },
   "preferences": {
     "title": "Idioma y apariencia",

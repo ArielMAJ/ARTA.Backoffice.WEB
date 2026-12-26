@@ -26,8 +26,14 @@ export default function OwnerPage() {
   const { t } = useTranslation();
   const { id, owner } = useLocalSearchParams<{ id: string; owner: string }>();
   const found = useOwner(id, owner);
+  const account = found.data?.account;
   return (
-    <Screen title={owner} subtitle={t("owner.of", { app: id })}>
+    <Screen
+      title={account?.email ?? owner}
+      subtitle={[account && `ID ${owner}`, t("owner.of", { app: id })]
+        .filter(Boolean)
+        .join(" · ")}
+    >
       <Fetched query={found} placeholder={<SkeletonList rows={3} />}>
         {(data) => (
           <>

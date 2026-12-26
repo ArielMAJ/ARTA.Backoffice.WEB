@@ -182,7 +182,7 @@
     "action": "Add an operation",
     "wrongAmount": "Enter a whole number up to 1,000,000.",
     "owners": "Accounts",
-    "search": "Search by ID",
+    "search": "Search by email or ID",
     "used_one": "{{count}} credit in 30 days. Last use: {{date}}",
     "used_other": "{{count}} credits in 30 days. Last use: {{date}}",
     "neverUsed": "No usage",
@@ -194,7 +194,7 @@
     "allLimitTip": "Maximum credits all accounts together can use per day, to contain the app's cost. Leave blank for no limit.",
     "pricesTip": "Operations not listed cost 1 credit.",
     "actionTip": "Enter the name exactly as it appears in the app's code.",
-    "ownersTip": "Users or companies, identified by their ID in the app."
+    "ownersTip": "Users or companies of the app. A company appears with the email of its creator."
   },
   "owner": {
     "of": "Account in {{app}}",

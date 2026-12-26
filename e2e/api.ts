@@ -1,6 +1,7 @@
 import type { Page, Route } from "@playwright/test";
 
 const API = "http://localhost:3000";
+const ANA = { id: 7, name: "Ana", email: "ana@example.com" };
 const DAY = "2026-12-25T15:00:00Z";
 const off = {
   rollout: "everyone",
@@ -180,16 +181,26 @@ export class FakeApi {
         };
         return [200, { days: [use], without_cost: 1 }];
       }
-      case "GET /apps/gestao/credits/owners":
-        return [
-          200,
-          [{ id: "7", credits: this.credits, used: 8, last_used_at: DAY }],
-        ];
+      case "POST /apps/gestao/credits/owners/search": {
+        const ana = {
+          id: "7",
+          credits: this.credits,
+          used: 8,
+          last_used_at: DAY,
+          account: ANA,
+        };
+        const company = { ...ana, id: "c-1", credits: 1, account: null };
+        const isFound = (one: { id: string; account: typeof ANA | null }) =>
+          one.id.includes(body.search) ||
+          !!one.account?.email.includes(body.search);
+        return [200, [ana, company].filter(isFound)];
+      }
       case "GET /apps/gestao/credits/owners/7":
         return [
           200,
           {
             id: "7",
+            account: ANA,
             credits: this.credits,
             allowance: 0,
             allowance_left: 0,

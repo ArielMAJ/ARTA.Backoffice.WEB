@@ -80,8 +80,8 @@ export const useOwners = (app: string, search: string) =>
   useInfiniteQuery({
     queryKey: [...creditsOf(app), "owners", search],
     queryFn: ({ pageParam: offset }) =>
-      call<OwnerRow[]>(at(app, "credits/owners"), {
-        query: { search, offset },
+      call<OwnerRow[]>(at(app, "credits/owners/search"), {
+        body: { search, offset },
       }),
     initialPageParam: 0,
     getNextPageParam: (last, all) =>

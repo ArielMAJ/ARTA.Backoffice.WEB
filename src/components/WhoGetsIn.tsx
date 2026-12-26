@@ -55,22 +55,28 @@ export function WhoGetsIn({
       <Amounts>
         <Amount
           label={t("access.accounts")}
+          tip={t("access.accountsTip")}
           hint={t("access.accountsHint", { now: number(accounts) })}
+          empty={t("common.noLimit")}
           value={access.max_accounts}
           onChange={(max_accounts) => set({ max_accounts })}
         />
         {online !== null && (
           <Amount
             label={t("access.online")}
+            tip={t("access.onlineTip")}
             hint={t("access.onlineHint", { now: number(online) })}
+            empty={t("common.noLimit")}
             value={access.max_online}
             onChange={(max_online) => set({ max_online })}
           />
         )}
       </Amounts>
-      <Text kind="small" tone="muted">
-        {t(online === null ? "access.ownLogins" : "access.nobodyLeaves")}
-      </Text>
+      {online === null && (
+        <Text kind="small" tone="muted">
+          {t("access.ownLogins")}
+        </Text>
+      )}
     </View>
   );
 }
@@ -101,10 +107,7 @@ function Emails({
         <View style={{ flex: 1 }}>
           <Field
             label={t("access.emails", { count: emails.length })}
-            tip={{
-              title: t("access.invited"),
-              text: t("access.emailsTip"),
-            }}
+            tip={{ title: t("access.invited"), text: t("access.emailsTip") }}
             placeholder={t("access.emailsExample")}
             autoCapitalize="none"
             autoCorrect={false}
@@ -125,11 +128,11 @@ function Emails({
           onPress={add}
         />
       </Row>
-      <Text kind="small" tone={wrong.length && right.length ? "late" : "muted"}>
-        {wrong.length && right.length
-          ? t("access.notEmails", { which: wrong.slice(0, 3).join(", ") })
-          : t("access.emailsHint")}
-      </Text>
+      <Reveal open={wrong.length > 0 && right.length > 0} gap={6}>
+        <Text kind="small" tone="late">
+          {t("access.notEmails", { which: wrong.slice(0, 3).join(", ") })}
+        </Text>
+      </Reveal>
       {emails.slice(0, shown).map((email) => (
         <Row
           key={email}

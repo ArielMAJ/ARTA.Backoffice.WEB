@@ -13,7 +13,16 @@ import {
   type ServiceName,
 } from "@/lib/types";
 import { Copy } from "./Copy";
-import { Button, ConfirmSheet, Notice, Panel, Row, Sheet, Text } from "./ui";
+import {
+  Button,
+  ConfirmSheet,
+  Label,
+  Notice,
+  Panel,
+  Row,
+  Sheet,
+  Text,
+} from "./ui";
 
 /** What the settings of the app are usually called */
 const SETTING = {
@@ -102,7 +111,9 @@ function ServiceKeys({
   const isLast = keys.length === 1 && !isInSettings;
   return (
     <Panel>
-      <Text kind="heading">{t(`services.${service}`)}</Text>
+      <Label kind="heading" tip={t(`services.${service}Text`)}>
+        {t(`services.${service}`)}
+      </Label>
       {isInSettings && <Text tone="muted">{t("keys.inSettings")}</Text>}
       {!keys.length && !isInSettings && (
         <Text tone="muted">{t("keys.none")}</Text>
@@ -144,7 +155,7 @@ function ServiceKeys({
       </Row>
       <ConfirmSheet
         open={leaving !== null}
-        title={t("keys.revoke")}
+        title={t("keys.revokeTitle")}
         message={t(isLast ? "keys.revokeLast" : "keys.revokeText")}
         action={t("keys.revoke")}
         busy={revoke.isPending}
@@ -171,7 +182,9 @@ function NotThere({
   const add = useAddApp();
   return (
     <Panel>
-      <Text kind="heading">{t(`services.${service}`)}</Text>
+      <Label kind="heading" tip={t(`services.${service}Text`)}>
+        {t(`services.${service}`)}
+      </Label>
       <Text tone="muted">{t("keys.notThere")}</Text>
       {add.error && <Notice>{add.error.message}</Notice>}
       <Row>

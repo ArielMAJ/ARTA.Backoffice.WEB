@@ -21,12 +21,17 @@ export function Amounts({ children }: { children: ReactNode }) {
 
 export function Amount({
   label,
+  tip,
   hint,
+  empty,
   value,
   onChange,
 }: {
   label: string;
+  tip?: string;
   hint?: string;
+  /** What it means without a number */
+  empty?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -36,7 +41,9 @@ export function Amount({
     <View style={{ flexGrow: 1, flexBasis: 200, maxWidth: 320 }}>
       <Field
         label={label}
+        tip={tip}
         hint={hint}
+        placeholder={empty}
         error={isWrong ? t("credits.wrongAmount") : undefined}
         keyboardType="number-pad"
         value={value}

@@ -20,6 +20,7 @@ import {
   Fetched,
   Field,
   Icon,
+  Label,
   Notice,
   NumberField,
   Panel,
@@ -49,7 +50,9 @@ export function FeaturesPart({ app }: { app: string }) {
     <Fetched query={features} placeholder={<SkeletonList rows={3} />}>
       {(all) => (
         <Panel>
-          <Text tone="muted">{t("features.text")}</Text>
+          <Label kind="heading" tip={t("features.tip")}>
+            {t("features.title")}
+          </Label>
           <View>
             {all.map((feature) => (
               <Pressable
@@ -85,7 +88,8 @@ export function FeaturesPart({ app }: { app: string }) {
           <View style={{ maxWidth: 380 }}>
             <Field
               label={t("features.other")}
-              hint={t("features.otherHint")}
+              tip={t("features.otherTip")}
+              placeholder={t("features.otherExample")}
               autoCapitalize="none"
               autoCorrect={false}
               value={name}
@@ -192,16 +196,13 @@ function FeatureSheet({
     >
       <Toggle
         label={t("features.turnedOn")}
-        hint={t("features.turnedOnHint")}
+        tip={t("features.turnedOnTip")}
         value={rules.enabled}
         onChange={(enabled) => set({ enabled })}
       />
       <Choice<FeatureRules["rollout"]>
         label={t("features.whoHasIt")}
-        tip={{
-          title: t("features.whoHasIt"),
-          text: t("features.whoHasItTip"),
-        }}
+        tip={t("features.whoHasItTip")}
         options={ROLLOUTS.map(([value, label]) => ({
           value,
           label: t(label),
@@ -212,10 +213,7 @@ function FeatureSheet({
       <Reveal open={rules.rollout === "percentage"} gap={12}>
         <NumberField
           label={t("features.share")}
-          tip={{
-            title: t("features.share"),
-            text: t("features.shareTip"),
-          }}
+          tip={t("features.shareTip")}
           value={rules.percentage}
           onChange={(percentage) => set({ percentage })}
           max={100}
@@ -225,6 +223,7 @@ function FeatureSheet({
       <Reveal open={rules.rollout !== "everyone"} gap={12}>
         <PeopleList
           label={t("features.always")}
+          tip={t("features.alwaysTip")}
           people={rules.users}
           others={rules.excluded_users}
           onChange={(users) => set({ users })}
@@ -232,6 +231,7 @@ function FeatureSheet({
       </Reveal>
       <PeopleList
         label={t("features.never")}
+        tip={t("features.neverTip")}
         people={rules.excluded_users}
         // The ones of the other list may be hidden, and are kept for later
         others={rules.users}
@@ -259,11 +259,13 @@ function FeatureSheet({
 /** As the app writes them: people, in most of them. */
 function PeopleList({
   label,
+  tip,
   people,
   others,
   onChange,
 }: {
   label: string;
+  tip: string;
   people: string[];
   others: string[];
   onChange: (people: string[]) => void;
@@ -284,6 +286,7 @@ function PeopleList({
         <View style={{ flex: 1 }}>
           <Field
             label={label}
+            tip={tip}
             placeholder={t("features.person")}
             autoCapitalize="none"
             autoCorrect={false}

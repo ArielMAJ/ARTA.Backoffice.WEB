@@ -14,6 +14,7 @@ import {
   draftOf,
   usualReturn,
   withMethod,
+  comesBack,
 } from "@/lib/logins";
 import { problemOf } from "@/lib/access";
 import { useDraft } from "@/lib/draft";
@@ -77,7 +78,7 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
             </Text>
           )}
         </View>
-        <Reveal open={hasArta} gap={18}>
+        <Reveal open={comesBack(draft.methods)} gap={18}>
           <View style={{ gap: 12 }}>
             <Text kind="heading">{t("logins.arta")}</Text>
             <Returns
@@ -85,14 +86,16 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
               all={draft.redirects}
               onChange={(redirects) => set({ redirects })}
             />
-            <Field
-              label={t("logins.start")}
-              hint={t("logins.startHint")}
-              placeholder={usualReturn(draft.url)}
-              {...ADDRESS}
-              value={draft.login_url}
-              onChangeText={(login_url) => set({ login_url })}
-            />
+            <Reveal open={hasArta} gap={12}>
+              <Field
+                label={t("logins.start")}
+                hint={t("logins.startHint")}
+                placeholder={usualReturn(draft.url)}
+                {...ADDRESS}
+                value={draft.login_url}
+                onChangeText={(login_url) => set({ login_url })}
+              />
+            </Reveal>
           </View>
         </Reveal>
         {draft.access && (

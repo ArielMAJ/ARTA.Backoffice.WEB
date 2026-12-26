@@ -238,10 +238,10 @@
       "apple": "A conta que as pessoas têm na Apple."
     },
     "soon": "Mais para a frente: {{names}}.",
-    "arta": "Entrar com a conta ARTA",
+    "arta": "De volta ao aplicativo",
     "return": "Para onde as pessoas voltam",
     "returnOf": "Endereço {{number}} para voltar",
-    "returnTip": "Depois de entrar, a ARTA manda a pessoa para cá com a prova de quem ela é. Qualquer outro endereço é recusado, para ninguém roubar um login.",
+    "returnTip": "Depois de entrar com a ARTA, o Google ou a Apple, a pessoa volta para cá com a prova de quem é. Qualquer outro endereço é recusado, para ninguém roubar um login.",
     "returnHint": "Exatamente como o aplicativo ou o servidor dele usa. Costuma terminar em /login/arta.",
     "addReturn": "Outro endereço",
     "removeReturn": "Tirar o endereço {{number}}",

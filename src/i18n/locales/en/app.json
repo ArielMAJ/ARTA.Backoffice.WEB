@@ -233,10 +233,10 @@
       "apple": "The account that people have in Apple."
     },
     "soon": "Coming later: {{names}}.",
-    "arta": "Login with the ARTA account",
+    "arta": "Coming back to the app",
     "return": "Where people come back to",
     "returnOf": "Address {{number}} to come back to",
-    "returnTip": "After logging in, ARTA sends the person here with proof of who they are. Any other address is refused, so nobody can steal a login.",
+    "returnTip": "After logging in with ARTA, Google or Apple, the person comes back here with proof of who they are. Any other address is refused, so nobody can steal a login.",
     "returnHint": "Exactly as the app or its server uses it. It usually ends in /login/arta.",
     "addReturn": "Another address",
     "removeReturn": "Remove address {{number}}",

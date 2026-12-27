@@ -141,7 +141,7 @@ test("creates an app, and shows its keys only once", async ({ page, api }) => {
   await expect(page.getByText("credits_first")).toHaveCount(0);
   expect(api.sent[0].body).toEqual({
     id: "loja-sao-joao",
-    services: ["logins", "credits", "flags"],
+    services: ["logins", "credits", "billing", "flags"],
     name: "Loja São João",
     url: "https://loja.test",
   });
@@ -497,8 +497,9 @@ test("explains each thing only when it is asked", async ({ page, api }) => {
 /** On a phone, one plan is shown at a time */
 const seePlan = async (page: Page, name: string, isMobile: boolean) => {
   if (!isMobile) return;
-  await page.getByLabel("Plan", { exact: true }).click();
+  await button(page, "Plan: Free").click();
   await page.getByText(name, { exact: true }).last().click();
+  await expect(button(page, `Plan: ${name}`)).toBeVisible();
 };
 
 test("changes a price, after the password", async ({ page, api, isMobile }) => {

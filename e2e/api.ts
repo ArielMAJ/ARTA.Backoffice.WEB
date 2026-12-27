@@ -86,7 +86,7 @@ export class FakeApi {
   coupons: any[] = [];
   /** The password was written long ago */
   isOld = false;
-  alerts = { signups: true, limits: true };
+  alerts: Record<string, boolean> = { signups: true, limits: true };
   changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 
   constructor(private page: Page) {}

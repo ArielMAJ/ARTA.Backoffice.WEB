@@ -292,6 +292,8 @@
   "alerts": {
     "title": "Alertas",
     "text": "Notificaciones por correo sobre sus aplicaciones.",
+    "payments": "Pagos nuevos",
+    "paymentsTip": "Se envía por cada pago recibido, con el artículo, el importe, la comisión, el cliente y el medio de pago.",
     "signups": "Cuentas nuevas",
     "limits": "Límites alcanzados",
     "signupsTip": "Se envía por cada registro en cualquier aplicación, con el usuario, la forma de acceso y el origen.",

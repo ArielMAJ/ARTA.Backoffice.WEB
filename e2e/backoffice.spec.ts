@@ -361,6 +361,24 @@ test("turns each kind of email off and on", async ({ page, api }) => {
   await expect(on).toBeChecked();
 });
 
+test("the emails about payments only show where they can be sent", async ({
+  page,
+  api,
+}) => {
+  await page.goto("/alerts");
+  const payments = page.getByRole("switch", { name: "New payments" });
+  await expect(
+    page.getByRole("switch", { name: "New accounts" })
+  ).toBeVisible();
+  await expect(payments).toHaveCount(0);
+  api.alerts = { ...api.alerts, payments: true };
+  await page.reload();
+  await expect(payments).toBeChecked();
+  await payments.click();
+  await expect.poll(() => api.alerts.payments).toBe(false);
+  await expect(payments).not.toBeChecked();
+});
+
 test("goes back when the emails can't be turned off", async ({ page, api }) => {
   await page.goto("/alerts");
   const on = page.getByRole("switch", {

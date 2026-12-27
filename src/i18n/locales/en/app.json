@@ -95,13 +95,16 @@
     "flags": "Features",
     "flagsText": "Makes parts of the app available to everyone or to selected users.",
     "logins": "Access",
-    "loginsText": "Manages accounts and logins, with a password or an ARTA account."
+    "loginsText": "Manages accounts and logins, with a password or an ARTA account.",
+    "billing": "Plans",
+    "billingText": "Sells plans and credits, with coupons and referrals."
   },
   "parts": {
     "features": "Features",
     "credits": "Credits",
     "keys": "Keys",
-    "logins": "Access"
+    "logins": "Access",
+    "plans": "Plans"
   },
   "apps": {
     "title": "Apps",
@@ -124,7 +127,8 @@
     "notHere": "No app was found with this ID.",
     "no": {
       "flags": "Features are not enabled for this app.",
-      "credits": "Credits are not enabled for this app."
+      "credits": "Credits are not enabled for this app.",
+      "billing": "Plans are not enabled for this app."
     },
     "isOff": "Access suspended",
     "accounts_one": "{{count}} account",
@@ -174,7 +178,8 @@
     "period": "Renewal of free credits",
     "periods": {
       "day": "Daily",
-      "month": "Monthly"
+      "month": "Monthly",
+      "week": "Weekly"
     },
     "ownerLimit": "Daily limit per account",
     "allLimit": "Total daily limit",
@@ -194,7 +199,9 @@
     "allLimitTip": "Maximum credits all accounts together can use per day, to contain the app's cost. Leave blank for no limit.",
     "pricesTip": "Operations not listed cost 1 credit.",
     "actionTip": "Enter the name exactly as it appears in the app's code.",
-    "ownersTip": "Users or companies of the app. A company appears with the email of its creator."
+    "ownersTip": "Users or companies of the app. A company appears with the email of its creator.",
+    "session": "Limit per session",
+    "sessionTip": "Maximum of the free credits that each person can use in 5 hours. Leave blank for no limit."
   },
   "owner": {
     "of": "Account in {{app}}",
@@ -333,5 +340,123 @@
     "wrongLimit": "Check the limits. Use whole numbers, with at least 1 simultaneous user.",
     "accountsTip": "Maximum number of registered accounts. Reducing it does not remove existing accounts. Leave blank for no limit.",
     "onlineTip": "Maximum number of connected users. Reducing it does not disconnect anyone. A user counts until they log out or remain inactive for some time. Leave blank for no limit."
+  },
+  "plans": {
+    "summary": "Summary",
+    "monthly": "Monthly revenue of the plans",
+    "received": "Received in 30 days",
+    "trials": "In trial",
+    "late": "Payment pending",
+    "ended": "Ended in 30 days",
+    "with": "Accounts on {{plan}}",
+    "selling": "Sales",
+    "sellingTip": "Defines whether the app offers plans and credits. The plans feature must also be on in the app.",
+    "modes": {
+      "on": "On",
+      "subscribers": "Subscribers",
+      "off": "Off"
+    },
+    "modeTexts": {
+      "on": "New subscriptions and credit purchases are available.",
+      "subscribers": "Only accounts with a plan continue, change plans and buy credits.",
+      "off": "Nothing is sold. Accounts with a plan keep it and can cancel."
+    },
+    "gateway": "Payments through {{name}}",
+    "ready": "Configured",
+    "notReady": "No keys. Add them to the settings of ARTA.Billing to sell.",
+    "offer": "Plans and limits",
+    "offerTip": "Limits apply immediately, to everyone. Prices apply only to new subscriptions: accounts that already pay keep their price.",
+    "limit": "Limit",
+    "plan": "Plan",
+    "addPlan": "Add plan",
+    "planName": "Name of the new plan",
+    "addLimit": "Add limit",
+    "limitName": "Name of the new limit",
+    "limitTip": "Enter the name exactly as it is in the code of the app.",
+    "removePlan": "Remove {{plan}}",
+    "removeLimit": "Remove {{limit}}",
+    "highlight": "Highlighted plan",
+    "noHighlight": "None",
+    "noPlans": "No plans registered.",
+    "cells": {
+      "name": "Name",
+      "month": "Monthly price (R$)",
+      "six": "Six-month price (R$)",
+      "week": "AI per week (x base)",
+      "session": "AI per session (x base)",
+      "referral": "Referral discount (%)"
+    },
+    "limits": {
+      "people": "People",
+      "forms": "Service types",
+      "payers": "Payers",
+      "records": "Entries per month",
+      "history_days": "History (days)",
+      "connections": "Integrations",
+      "support_days": "Support (business days)"
+    },
+    "general": {
+      "week_credits": "Weekly AI base (credits)",
+      "trial_days": "Trial days",
+      "invited_trial_days": "Trial days when referred",
+      "bonus_days": "Bonus validity (days)",
+      "bought_days": "Purchased credits validity (days)",
+      "referral_credits": "Credits for each month paid by a referral",
+      "referral_wait_days": "Wait before a referral counts (days)",
+      "most_referral_percent": "Maximum referral discount (%)"
+    },
+    "rules": "General rules",
+    "packs": "Credit packs",
+    "packPrice": "Price (R$)",
+    "packCredits": "Credits",
+    "addPack": "Add pack",
+    "removePack": "Remove pack {{number}}",
+    "wrong": "Invalid value",
+    "problems": {
+      "fields": "Correct the marked fields.",
+      "oneFree": "Exactly one plan without a price is required, for accounts that do not subscribe.",
+      "noPlans": "Register the plans before turning sales on."
+    },
+    "discard": "Discard changes",
+    "unsaved": "There are unsaved changes.",
+    "saved": "Changes saved.",
+    "coupons": "Coupons",
+    "couponsTip": "Percentage discounts. They are not combined with referrals: the largest applies.",
+    "noCoupons": "No coupons registered.",
+    "code": "Code",
+    "percent": "Discount (%)",
+    "payments": "Discounted payments",
+    "every": "All",
+    "mostUses": "Maximum uses",
+    "endsAt": "Valid until",
+    "endsAtHint": "YYYY-MM-DD",
+    "noEnd": "No end date",
+    "firstOnly": "Only for the first subscription",
+    "addCoupon": "Create coupon",
+    "couponLine": "{{percent}}% on {{payments}}",
+    "allPayments": "all payments",
+    "somePayments_one": "{{count}} payment",
+    "somePayments_other": "{{count}} payments",
+    "uses": "{{used}} of {{most}} uses",
+    "usesOnly_one": "{{count}} use",
+    "usesOnly_other": "{{count}} uses",
+    "until": "until {{date}}",
+    "isOff": "Ended",
+    "isOn": "Active",
+    "end": "End",
+    "endTitle": "End coupon",
+    "endText": "The coupon {{code}} can no longer be used. Accounts that already used it keep the discount.",
+    "subscribers": "Subscribers",
+    "searchSubscribers": "Search by ID",
+    "noSubscribers": "No subscribers found.",
+    "since": "since {{date}}",
+    "renews": "renews on {{date}}",
+    "ends": "ends on {{date}}",
+    "statuses": {
+      "trial": "In trial",
+      "active": "Active",
+      "late": "Payment pending",
+      "ended": "Ended"
+    }
   }
 }

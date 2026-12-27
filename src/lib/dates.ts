@@ -26,3 +26,6 @@ export const dateAndTime = (iso: string): string =>
     dateStyle: "short",
     timeStyle: "short",
   });
+
+export const shortDate = (iso: string): string =>
+  new Date(iso).toLocaleDateString(i18n.language);

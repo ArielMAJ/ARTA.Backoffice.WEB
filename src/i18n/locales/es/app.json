@@ -95,13 +95,16 @@
     "flags": "Funciones",
     "flagsText": "Habilita partes de la aplicación para todos o para usuarios seleccionados.",
     "logins": "Acceso",
-    "loginsText": "Gestiona cuentas y accesos, con contraseña o cuenta ARTA."
+    "loginsText": "Gestiona cuentas y accesos, con contraseña o cuenta ARTA.",
+    "billing": "Planes",
+    "billingText": "Vende planes y créditos, con cupones y recomendaciones."
   },
   "parts": {
     "features": "Funciones",
     "credits": "Créditos",
     "keys": "Claves",
-    "logins": "Acceso"
+    "logins": "Acceso",
+    "plans": "Planes"
   },
   "apps": {
     "title": "Aplicaciones",
@@ -124,7 +127,8 @@
     "notHere": "No se encontró ninguna aplicación con este ID.",
     "no": {
       "flags": "Las funciones no están activadas en esta aplicación.",
-      "credits": "Los créditos no están activados en esta aplicación."
+      "credits": "Los créditos no están activados en esta aplicación.",
+      "billing": "Los planes no están activados en esta aplicación."
     },
     "isOff": "Acceso suspendido",
     "accounts_one": "{{count}} cuenta",
@@ -174,7 +178,8 @@
     "period": "Renovación de los créditos gratuitos",
     "periods": {
       "day": "Diaria",
-      "month": "Mensual"
+      "month": "Mensual",
+      "week": "Semanal"
     },
     "ownerLimit": "Límite diario por cuenta",
     "allLimit": "Límite diario total",
@@ -194,7 +199,9 @@
     "allLimitTip": "Máximo de créditos que todas las cuentas, juntas, pueden usar por día, para contener el costo de la aplicación. Deje en blanco para no limitar.",
     "pricesTip": "Las operaciones fuera de la lista cuestan 1 crédito.",
     "actionTip": "Indique el nombre exactamente como figura en el código de la aplicación.",
-    "ownersTip": "Usuarios o empresas de la aplicación. Una empresa aparece con el correo de quien la creó."
+    "ownersTip": "Usuarios o empresas de la aplicación. Una empresa aparece con el correo de quien la creó.",
+    "session": "Límite por sesión",
+    "sessionTip": "Máximo de los créditos gratuitos que cada persona puede usar en 5 horas. Deje en blanco para no limitar."
   },
   "owner": {
     "of": "Cuenta en {{app}}",
@@ -333,5 +340,123 @@
     "wrongLimit": "Verifique los límites. Use números enteros, con al menos 1 usuario simultáneo.",
     "accountsTip": "Número máximo de cuentas registradas. Reducirlo no elimina cuentas existentes. Deje en blanco para no limitar.",
     "onlineTip": "Número máximo de usuarios conectados. Reducirlo no desconecta a nadie. Un usuario se cuenta hasta que sale o permanece inactivo por un tiempo. Deje en blanco para no limitar."
+  },
+  "plans": {
+    "summary": "Resumen",
+    "monthly": "Ingreso mensual de los planes",
+    "received": "Recibido en 30 días",
+    "trials": "En prueba",
+    "late": "Pago pendiente",
+    "ended": "Terminados en 30 días",
+    "with": "Cuentas en el plan {{plan}}",
+    "selling": "Ventas",
+    "sellingTip": "Define si la aplicación ofrece planes y créditos. La función de planes también debe estar activa en la aplicación.",
+    "modes": {
+      "on": "Activas",
+      "subscribers": "Solo suscriptores",
+      "off": "Inactivas"
+    },
+    "modeTexts": {
+      "on": "Nuevas suscripciones y compras de créditos disponibles.",
+      "subscribers": "Solo quien ya tiene un plan continúa, cambia de plan y compra créditos.",
+      "off": "No se vende nada. Quien ya tiene un plan lo conserva y puede cancelarlo."
+    },
+    "gateway": "Pagos por {{name}}",
+    "ready": "Configurado",
+    "notReady": "Sin claves. Agréguelas en la configuración de ARTA.Billing para vender.",
+    "offer": "Planes y límites",
+    "offerTip": "Los límites se aplican de inmediato, a todos. Los precios se aplican solo a nuevas suscripciones: quien ya paga conserva su precio.",
+    "limit": "Límite",
+    "plan": "Plan",
+    "addPlan": "Agregar plan",
+    "planName": "Nombre del nuevo plan",
+    "addLimit": "Agregar límite",
+    "limitName": "Nombre del nuevo límite",
+    "limitTip": "Escriba el nombre exactamente como está en el código de la aplicación.",
+    "removePlan": "Quitar {{plan}}",
+    "removeLimit": "Quitar {{limit}}",
+    "highlight": "Plan destacado",
+    "noHighlight": "Ninguno",
+    "noPlans": "Ningún plan registrado.",
+    "cells": {
+      "name": "Nombre",
+      "month": "Precio mensual (R$)",
+      "six": "Precio semestral (R$)",
+      "week": "IA por semana (x base)",
+      "session": "IA por sesión (x base)",
+      "referral": "Descuento por recomendación (%)"
+    },
+    "limits": {
+      "people": "Personas",
+      "forms": "Tipos de servicio",
+      "payers": "Pagadores",
+      "records": "Registros por mes",
+      "history_days": "Historial (días)",
+      "connections": "Integraciones",
+      "support_days": "Soporte (días hábiles)"
+    },
+    "general": {
+      "week_credits": "Base semanal de la IA (créditos)",
+      "trial_days": "Días de prueba",
+      "invited_trial_days": "Días de prueba con recomendación",
+      "bonus_days": "Validez del bono (días)",
+      "bought_days": "Validez de los créditos comprados (días)",
+      "referral_credits": "Créditos por mes pagado de una recomendación",
+      "referral_wait_days": "Espera para contar la recomendación (días)",
+      "most_referral_percent": "Descuento máximo por recomendaciones (%)"
+    },
+    "rules": "Reglas generales",
+    "packs": "Paquetes de créditos",
+    "packPrice": "Precio (R$)",
+    "packCredits": "Créditos",
+    "addPack": "Agregar paquete",
+    "removePack": "Quitar paquete {{number}}",
+    "wrong": "Valor no válido",
+    "problems": {
+      "fields": "Corrija los campos marcados.",
+      "oneFree": "Se necesita exactamente un plan sin precio, para quien no se suscribe.",
+      "noPlans": "Registre los planes antes de activar las ventas."
+    },
+    "discard": "Descartar cambios",
+    "unsaved": "Hay cambios sin guardar.",
+    "saved": "Cambios guardados.",
+    "coupons": "Cupones",
+    "couponsTip": "Descuentos en porcentaje. No se suman a las recomendaciones: vale el mayor.",
+    "noCoupons": "Ningún cupón registrado.",
+    "code": "Código",
+    "percent": "Descuento (%)",
+    "payments": "Pagos con descuento",
+    "every": "Todos",
+    "mostUses": "Máximo de usos",
+    "endsAt": "Válido hasta",
+    "endsAtHint": "AAAA-MM-DD",
+    "noEnd": "Sin plazo",
+    "firstOnly": "Solo en la primera suscripción",
+    "addCoupon": "Crear cupón",
+    "couponLine": "{{percent}}% en {{payments}}",
+    "allPayments": "todos los pagos",
+    "somePayments_one": "{{count}} pago",
+    "somePayments_other": "{{count}} pagos",
+    "uses": "{{used}} de {{most}} usos",
+    "usesOnly_one": "{{count}} uso",
+    "usesOnly_other": "{{count}} usos",
+    "until": "hasta el {{date}}",
+    "isOff": "Terminado",
+    "isOn": "Activo",
+    "end": "Terminar",
+    "endTitle": "Terminar cupón",
+    "endText": "El cupón {{code}} ya no podrá utilizarse. Quien ya lo utilizó conserva el descuento.",
+    "subscribers": "Suscriptores",
+    "searchSubscribers": "Buscar por ID",
+    "noSubscribers": "Ningún suscriptor encontrado.",
+    "since": "desde el {{date}}",
+    "renews": "se renueva el {{date}}",
+    "ends": "termina el {{date}}",
+    "statuses": {
+      "trial": "En prueba",
+      "active": "Activo",
+      "late": "Pago pendiente",
+      "ended": "Terminado"
+    }
   }
 }

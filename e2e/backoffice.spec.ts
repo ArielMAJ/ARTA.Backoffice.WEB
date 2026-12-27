@@ -493,3 +493,67 @@ test("explains each thing only when it is asked", async ({ page, api }) => {
   await expect(on).toBeChecked();
   expect(api.sent).toEqual([]);
 });
+
+/** On a phone, one plan is shown at a time */
+const seePlan = async (page: Page, name: string, isMobile: boolean) => {
+  if (!isMobile) return;
+  await page.getByLabel("Plan", { exact: true }).click();
+  await page.getByText(name, { exact: true }).last().click();
+};
+
+test("changes a price, after the password", async ({ page, api, isMobile }) => {
+  api.isOld = true;
+  await page.goto("/apps/gestao/plans");
+  await seePlan(page, "Team", isMobile);
+  const price = page.getByLabel("Monthly price (R$): Team");
+  await expect(price).toHaveValue("149");
+  await price.fill("one");
+  await expect(page.getByText("Correct the marked fields.")).toBeVisible();
+  await expect(button(page, "Save")).toBeDisabled();
+  await price.fill("159.90");
+  await page.getByRole("radio", { name: "On", exact: true }).click();
+  await button(page, "Save").click();
+  await expect(page.getByText("Confirm your password").first()).toBeVisible();
+  api.isOld = false;
+  await page.goto("/apps/gestao/plans");
+  await button(page, "Save").click();
+  await expect(page.getByText("There are unsaved changes.")).toHaveCount(0);
+  expect(api.offer.mode).toBe("on");
+  expect(api.offer.plans[1].prices).toEqual({ 1: 15990, 6: 74500 });
+  expect(api.offer.plans[1].limits).toEqual({ people: 3 });
+});
+
+test("doesn't undo what someone else changed", async ({ page, api }) => {
+  await page.goto("/apps/gestao/plans");
+  await page.getByLabel("Trial days", { exact: true }).fill("10");
+  api.offer = { ...api.offer, trial_days: 3, number: 2 };
+  await button(page, "Save").click();
+  await expect(page.getByText("Someone else changed the plans")).toBeVisible();
+  expect(api.offer.trial_days).toBe(3);
+  await page.reload();
+  await button(page, "Discard changes").click();
+  await expect(page.getByLabel("Trial days", { exact: true })).toHaveValue("3");
+});
+
+test("creates a coupon and ends it", async ({ page, api }) => {
+  await page.goto("/apps/gestao/plans");
+  await expect(button(page, "Create coupon")).toBeDisabled();
+  await page.getByLabel("Code", { exact: true }).fill("natal20");
+  await page.getByLabel("Discount (%)", { exact: true }).fill("20");
+  await button(page, "Create coupon").click();
+  await expect(page.getByText("NATAL20")).toBeVisible();
+  await expect(
+    page.getByText("20% on 1 payment · 0 uses · Active")
+  ).toBeVisible();
+  await button(page, "End").click();
+  await page.getByRole("button", { name: "End", exact: true }).last().click();
+  await expect(page.getByText("0 uses · Ended")).toBeVisible();
+  expect(api.coupons[0]).toMatchObject({ code: "NATAL20", percent: 20 });
+});
+
+test("opens the credits of who pays", async ({ page, api }) => {
+  expect(api.isIn).toBe(true);
+  await page.goto("/apps/gestao/plans");
+  await page.getByRole("link", { name: /Team · 7/ }).click();
+  await expect(page).toHaveURL(/\/apps\/gestao\/credits\/7$/);
+});

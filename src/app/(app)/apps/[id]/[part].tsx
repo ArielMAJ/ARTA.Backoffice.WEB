@@ -6,6 +6,7 @@ import { FeaturesPart } from "@/components/Features";
 import { KeysPart } from "@/components/Keys";
 import { LoginsPart, StartLogins } from "@/components/Logins";
 import { SkeletonList } from "@/components/Marks";
+import { PlansPart } from "@/components/Plans";
 import {
   Button,
   Choice,
@@ -19,7 +20,7 @@ import {
 import { useApps } from "@/lib/data";
 import type { App, Apps } from "@/lib/types";
 
-const PARTS = ["logins", "features", "credits", "keys"] as const;
+const PARTS = ["logins", "features", "credits", "plans", "keys"] as const;
 type Part = (typeof PARTS)[number];
 
 export default function AppPage() {
@@ -30,16 +31,21 @@ export default function AppPage() {
   }>();
   const apps = useApps();
   const found = apps.data?.apps.find((one) => one.id === id)?.logins;
-  const parts = PARTS.filter(
-    (one) => one !== "logins" || apps.data?.services.includes(one)
-  );
+  const parts = PARTS.filter((one) => {
+    const service = one === "plans" ? "billing" : one;
+    // The ones that came after only appear where they are taken care of
+    return (
+      (service !== "logins" && service !== "billing") ||
+      apps.data?.services.includes(service)
+    );
+  });
   const part = PARTS.find((one) => one === asked) ?? "features";
   return (
     <Screen
       title={found?.name ?? id}
       subtitle={found ? `${id} · ${found.url}` : undefined}
     >
-      <View style={{ maxWidth: 520 }}>
+      <View style={{ maxWidth: 640 }}>
         <Choice<Part>
           name={t("apps.parts")}
           options={parts.map((value) => ({
@@ -62,7 +68,8 @@ function PartOf({ id, part, data }: { id: string; part: Part; data: Apps }) {
   const app: App | undefined = data.apps.find((one) => one.id === id);
   if (!app) return <Empty message={t("apps.notHere")} />;
   if (part === "keys") return <KeysPart app={app} />;
-  const service = part === "features" ? "flags" : part;
+  const service =
+    part === "features" ? "flags" : part === "plans" ? "billing" : part;
   if (data.unavailable.includes(service)) {
     return (
       <Notice tone="late">
@@ -79,7 +86,7 @@ function PartOf({ id, part, data }: { id: string; part: Part; data: Apps }) {
   }
   if (!app[service]) {
     return (
-      <Empty message={t(`apps.no.${service as "flags" | "credits"}`)}>
+      <Empty message={t(`apps.no.${service as "flags"}`)}>
         <Text tone="muted">{t("keys.notThere")}</Text>
         <Row>
           <Button
@@ -90,6 +97,7 @@ function PartOf({ id, part, data }: { id: string; part: Part; data: Apps }) {
       </Empty>
     );
   }
+  if (part === "plans") return <PlansPart app={id} />;
   return part === "features" ? (
     <FeaturesPart app={id} />
   ) : (

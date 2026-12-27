@@ -1,5 +1,10 @@
-export type ServiceName = "logins" | "credits" | "flags";
-export const SERVICES: ServiceName[] = ["logins", "credits", "flags"];
+export type ServiceName = "logins" | "credits" | "billing" | "flags";
+export const SERVICES: ServiceName[] = [
+  "logins",
+  "credits",
+  "billing",
+  "flags",
+];
 
 export interface Me {
   id: string;
@@ -9,7 +14,8 @@ export interface Me {
 }
 
 export interface Key {
-  id: number;
+  /** A number, or a longer one in ARTA.Billing */
+  id: number | string;
   created_at: string;
 }
 
@@ -71,6 +77,8 @@ export interface App {
   logins: (Omit<Project, "in_settings"> & Logins) | null;
   credits: (Project & { owners: number; used_today: number }) | null;
   flags: (Project & { flags: number; on: number }) | null;
+  /** Missing where the backoffice doesn't take care of it */
+  billing?: (Project & { owners: number }) | null;
 }
 
 export interface Apps {
@@ -103,7 +111,9 @@ export interface Feature extends FeatureRules {
 export interface CreditRules {
   starting_credits: number;
   allowance: number;
-  allowance_period: "day" | "month";
+  allowance_period: "day" | "week" | "month";
+  /** What one person of the account uses in some hours in a row */
+  session_allowance?: number | null;
   owner_daily_limit: number | null;
   project_daily_limit: number | null;
   prices: Record<string, number>;
@@ -176,4 +186,79 @@ export interface Alerts {
   signups: boolean;
   /** And when an app reaches one of its limits */
   limits: boolean;
+}
+
+/** Money is in cents */
+export interface OfferPlan {
+  id: string;
+  name: string;
+  /** By how many months are paid at once. Empty in the free one */
+  prices: Partial<Record<"1" | "6", number>>;
+  /** How many times `week_credits` */
+  week: number;
+  session: number;
+  limits: Record<string, number>;
+  referral_percent: number;
+  is_highlighted: boolean;
+}
+
+/** What an app sells */
+export interface Offer {
+  mode: "on" | "subscribers" | "off";
+  gateway: string;
+  currency: string;
+  plans: OfferPlan[];
+  packs: { id: string; price: number; credits: number }[];
+  week_credits: number;
+  trial_days: number;
+  invited_trial_days: number;
+  bonus_days: number;
+  bought_days: number;
+  referral_credits: number;
+  referral_wait_days: number;
+  most_referral_percent: number;
+  number: number;
+  /** Which gateways have their keys */
+  is_ready: Record<string, boolean>;
+}
+
+export interface CouponIn {
+  code: string;
+  percent: number;
+  /** Null for all of them */
+  payments: number | null;
+  most_uses: number | null;
+  is_first_only: boolean;
+  ends_at: string | null;
+}
+
+export interface Coupon extends CouponIn {
+  id: string;
+  plans: string[];
+  months: number[];
+  used: number;
+  disabled_at: string | null;
+}
+
+export interface Subscriber {
+  owner: string;
+  plan: string;
+  months: number;
+  price: number;
+  status: string;
+  ends_at_period: boolean;
+  created_at: string;
+  period_ends_at: string | null;
+  ended_at: string | null;
+}
+
+export interface SalesOverview {
+  by_plan: Record<string, number>;
+  trials: number;
+  late: number;
+  /** In cents, what the running plans give in a month */
+  monthly: number;
+  /** In the last 30 days, as `ended` */
+  received: number;
+  ended: number;
 }

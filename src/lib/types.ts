@@ -186,6 +186,8 @@ export interface Alerts {
   signups: boolean;
   /** And when an app reaches one of its limits */
   limits: boolean;
+  /** At each payment. Only where they can be sent */
+  payments?: boolean;
 }
 
 /** Money is in cents */

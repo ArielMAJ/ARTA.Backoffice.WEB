@@ -297,6 +297,8 @@
   "alerts": {
     "title": "Alertas",
     "text": "Notificações por e-mail sobre seus aplicativos.",
+    "payments": "Novos pagamentos",
+    "paymentsTip": "Enviada a cada pagamento recebido, com o item, o valor, a tarifa, o cliente e a forma de pagamento.",
     "signups": "Novas contas",
     "limits": "Limites atingidos",
     "signupsTip": "Enviada a cada cadastro em qualquer aplicativo, com o usuário, a forma de acesso e a origem.",

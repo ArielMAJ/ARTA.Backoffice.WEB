@@ -14,16 +14,21 @@ import type {
   Alerts,
   AllCreditRules,
   Apps,
+  Coupon,
+  CouponIn,
   CreditRules,
   Feature,
   FeatureRules,
   Key,
   LoginChange,
   NewKeys,
+  Offer,
   Owner,
   OwnerRow,
   OwnerRules,
+  SalesOverview,
   ServiceName,
+  Subscriber,
   Usage,
 } from "./types";
 
@@ -31,6 +36,7 @@ const APPS: QueryKey = ["apps"];
 const ALERTS: QueryKey = ["alerts"];
 const loginsOf = (app: string): QueryKey => ["logins", app];
 const creditsOf = (app: string): QueryKey => ["credits", app];
+const billingOf = (app: string): QueryKey => ["billing", app];
 const featuresOf = (app: string): QueryKey => ["features", app];
 const at = (app: string, rest: string) => `/apps/${app}/${rest}`;
 const ownerAt = (app: string, owner: string) =>
@@ -133,7 +139,7 @@ export const useAddKey = (app: string, service: ServiceName) =>
   );
 
 export const useRevokeKey = (app: string, service: ServiceName) =>
-  useSend<number>(
+  useSend<Key["id"]>(
     (id) => [at(app, `${service}/keys/${id}/revoke`), { method: "POST" }],
     APPS,
     loginsOf(app)
@@ -205,4 +211,53 @@ export const useChangeOwner = (app: string, owner: string) =>
   useSend<OwnerRules>(
     (body) => [`${ownerAt(app, owner)}/rules`, { method: "PUT", body }],
     creditsOf(app)
+  );
+
+export const useOffer = (app: string) =>
+  useQuery({
+    queryKey: [...billingOf(app), "offer"],
+    queryFn: () => call<Offer>(at(app, "billing/offer")),
+  });
+
+export const useChangeOffer = (app: string) =>
+  useSend<Omit<Offer, "is_ready">, Offer>(
+    (body) => [at(app, "billing/offer"), { method: "PUT", body }],
+    billingOf(app)
+  );
+
+export const useSales = (app: string) =>
+  useQuery({
+    queryKey: [...billingOf(app), "overview"],
+    queryFn: () => call<SalesOverview>(at(app, "billing/overview")),
+  });
+
+export const useSubscribers = (app: string, search: string) =>
+  useInfiniteQuery({
+    queryKey: [...billingOf(app), "subscribers", search],
+    queryFn: ({ pageParam: offset }) =>
+      call<Subscriber[]>(at(app, "billing/subscribers"), {
+        query: { search, offset },
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) =>
+      last.length === PAGE ? all.length * PAGE : undefined,
+    placeholderData: keepPreviousData,
+  });
+
+export const useCoupons = (app: string) =>
+  useQuery({
+    queryKey: [...billingOf(app), "coupons"],
+    queryFn: () => call<Coupon[]>(at(app, "billing/coupons")),
+  });
+
+export const useAddCoupon = (app: string) =>
+  useSend<CouponIn, Coupon>(
+    (body) => [at(app, "billing/coupons"), { body }],
+    billingOf(app)
+  );
+
+export const useEndCoupon = (app: string) =>
+  useSend<string>(
+    (id) => [at(app, `billing/coupons/${id}/disable`), { method: "POST" }],
+    billingOf(app)
   );

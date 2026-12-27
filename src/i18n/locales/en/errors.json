@@ -26,5 +26,10 @@
   "ALERTS_NOT_SET": "Email notifications are not available at the moment.",
   "PASSWORD_AGAIN": "Confirm your password to make this change.",
   "WRONG_EMAILS": "Check the invited emails. The list accepts from 1 to 500 valid emails.",
-  "WRONG_LIMITS": "Check the limits. Use whole numbers up to 1,000,000."
+  "WRONG_LIMITS": "Check the limits. Use whole numbers up to 1,000,000.",
+  "CHANGED_MEANWHILE": "Someone else changed the plans. Discard the changes to see the current version.",
+  "ALREADY_OVER": "Enter a future date.",
+  "NO_PLANS": "Register the plans before turning sales on.",
+  "ONE_FREE_PLAN": "Exactly one plan without a price is required.",
+  "REPEATED_ID": "Two items have the same ID."
 }

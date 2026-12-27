@@ -63,6 +63,9 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
   const [ownerLimit, setOwnerLimit] = useState(
     written(rules.owner_daily_limit)
   );
+  const [session, setSession] = useState(
+    written(rules.session_allowance ?? null)
+  );
   const [allLimit, setAllLimit] = useState(written(rules.project_daily_limit));
   const [prices, setPrices] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -75,6 +78,7 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
     starting,
     allowance,
     ownerLimit,
+    session,
     allLimit,
     ...Object.values(prices),
   ];
@@ -82,6 +86,10 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
     starting_credits: amountOf(starting),
     allowance: amountOf(allowance),
     allowance_period: period,
+    // An older ARTA.Credits doesn't know it, and only the ones that have it say it
+    ...((session.trim() || "session_allowance" in rules) && {
+      session_allowance: readAmount(session) ?? null,
+    }),
     owner_daily_limit: readAmount(ownerLimit) ?? null,
     project_daily_limit: readAmount(allLimit) ?? null,
     prices: Object.fromEntries(
@@ -109,7 +117,7 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
       <View style={{ maxWidth: 360 }}>
         <Choice
           label={t("credits.period")}
-          options={(["day", "month"] as const).map((value) => ({
+          options={(["day", "week", "month"] as const).map((value) => ({
             value,
             label: t(`credits.periods.${value}`),
           }))}
@@ -131,6 +139,13 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
           empty={t("common.noLimit")}
           value={allLimit}
           onChange={setAllLimit}
+        />
+        <Amount
+          label={t("credits.session")}
+          tip={t("credits.sessionTip")}
+          empty={t("common.noLimit")}
+          value={session}
+          onChange={setSession}
         />
       </Amounts>
       <Label kind="strong" tip={t("credits.pricesTip")}>

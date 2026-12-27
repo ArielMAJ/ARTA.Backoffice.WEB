@@ -28,6 +28,7 @@ import {
 const SETTING = {
   logins: "ARTA_SSO_API_KEY",
   credits: "ARTA_CREDITS_API_KEY",
+  billing: "ARTA_BILLING_API_KEY",
   flags: "ARTA_FLAGS_API_KEY",
 };
 

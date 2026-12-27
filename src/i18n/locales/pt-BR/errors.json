@@ -26,5 +26,10 @@
   "ALERTS_NOT_SET": "As notificações por e-mail não estão disponíveis no momento.",
   "PASSWORD_AGAIN": "Confirme sua senha para fazer esta alteração.",
   "WRONG_EMAILS": "Verifique os e-mails convidados. A lista aceita de 1 a 500 e-mails válidos.",
-  "WRONG_LIMITS": "Verifique os limites. Use números inteiros de até 1.000.000."
+  "WRONG_LIMITS": "Verifique os limites. Use números inteiros de até 1.000.000.",
+  "CHANGED_MEANWHILE": "Outra pessoa alterou os planos. Descarte as alterações para ver a versão atual.",
+  "ALREADY_OVER": "Informe uma data futura.",
+  "NO_PLANS": "Cadastre os planos antes de ligar as vendas.",
+  "ONE_FREE_PLAN": "É necessário exatamente um plano sem preço.",
+  "REPEATED_ID": "Há dois itens com o mesmo ID."
 }

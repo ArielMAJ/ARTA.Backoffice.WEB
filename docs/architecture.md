@@ -5,6 +5,7 @@ flowchart LR
     admin([Who takes care<br>of the platform]) --> web[ARTA.Backoffice.WEB<br>static files]
     web -->|cookie of the login| api[ARTA.Backoffice.API]
     api --> credits[ARTA.Credits]
+    api --> billing[ARTA.Billing]
     api --> flags[ARTA.Flags]
     api --> sso[ARTA.SSO]
     web -.->|link| sso
@@ -19,6 +20,7 @@ flowchart TB
     apps --> logins["/apps/id/logins<br>types of login, who gets in, how many"]
     apps --> features["/apps/id/features"]
     apps --> credits["/apps/id/credits<br>use, cost, accounts, rules"]
+    apps --> plans["/apps/id/plans<br>prices, limits, coupons, who pays"]
     apps --> keys["/apps/id/keys"]
     credits --> owner["/apps/id/credits/owner<br>give, limits, history"]
 ```

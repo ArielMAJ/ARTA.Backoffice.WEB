@@ -37,7 +37,7 @@ export class FakeApi {
   };
   credits = 12;
   extra: string[] = [];
-  services = ["credits", "flags", "logins"];
+  services = ["credits", "flags", "logins", "billing"];
   logins = {
     name: "Gestão",
     url: "https://gestao.test",
@@ -56,6 +56,34 @@ export class FakeApi {
       max_online: null as number | null,
     } as unknown,
   };
+  offer = {
+    mode: "off",
+    gateway: "stripe",
+    currency: "BRL",
+    plans: [
+      { id: "free", name: "Free", prices: {}, people: 1 },
+      { id: "team", name: "Team", prices: { 1: 14900, 6: 74500 }, people: 3 },
+    ].map(({ people, ...plan }) => ({
+      ...plan,
+      week: 1,
+      session: 1,
+      limits: { people },
+      referral_percent: 0,
+      is_highlighted: false,
+    })),
+    packs: [],
+    week_credits: 1500,
+    trial_days: 7,
+    invited_trial_days: 14,
+    bonus_days: 30,
+    bought_days: 365,
+    referral_credits: 750,
+    referral_wait_days: 7,
+    most_referral_percent: 30,
+    number: 1,
+    is_ready: { stripe: true },
+  };
+  coupons: any[] = [];
   /** The password was written long ago */
   isOld = false;
   alerts = { signups: true, limits: true };
@@ -88,7 +116,8 @@ export class FakeApi {
 
   private reply(method: string, path: string, body: any): [number, unknown?] {
     const isDeep =
-      method !== "GET" && (path === "/apps" || /logins|keys/.test(path));
+      method !== "GET" &&
+      (path === "/apps" || /logins|keys|billing\/(offer|coupons$)/.test(path));
     if (this.isOld && isDeep)
       return [403, { error: { code: "PASSWORD_AGAIN" } }];
     const project = { in_settings: false, keys: this.keys };
@@ -111,6 +140,7 @@ export class FakeApi {
                 ? null
                 : { ...project, owners: 1, used_today: 3 },
               flags: { ...project, flags: 1, on: 0 },
+              billing: { ...project, owners: 0 },
             })),
           },
         ];
@@ -163,6 +193,51 @@ export class FakeApi {
         return [204];
       case "GET /apps/gestao/flags/emails/changes":
         return [200, this.features];
+      case "GET /apps/gestao/billing/offer":
+        return [200, this.offer];
+      case "PUT /apps/gestao/billing/offer":
+        if (body.number !== this.offer.number) {
+          return [409, { error: { code: "CHANGED_MEANWHILE" } }];
+        }
+        this.offer = { ...this.offer, ...body, number: body.number + 1 };
+        return [200, this.offer];
+      case "GET /apps/gestao/billing/overview":
+        return [
+          200,
+          {
+            by_plan: { team: 1 },
+            trials: 0,
+            late: 0,
+            monthly: 14900,
+            received: 14900,
+            ended: 0,
+          },
+        ];
+      case "GET /apps/gestao/billing/subscribers":
+        return [
+          200,
+          [
+            {
+              owner: "7",
+              plan: "team",
+              months: 1,
+              price: 14900,
+              status: "active",
+              ends_at_period: false,
+              created_at: DAY,
+              period_ends_at: DAY,
+              ended_at: null,
+            },
+          ],
+        ];
+      case "GET /apps/gestao/billing/coupons":
+        return [200, this.coupons];
+      case "POST /apps/gestao/billing/coupons":
+        this.coupons.push({ ...body, id: "one", used: 0, disabled_at: null });
+        return [201, this.coupons.at(-1)];
+      case "POST /apps/gestao/billing/coupons/one/disable":
+        this.coupons = [{ ...this.coupons[0], disabled_at: DAY }];
+        return [204];
       case "GET /apps/gestao/credits/rules":
         return [200, { ...this.rules, defaults: this.rules, used_today: 3 }];
       case "PUT /apps/gestao/credits/rules":

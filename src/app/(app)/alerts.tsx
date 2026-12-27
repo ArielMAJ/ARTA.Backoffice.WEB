@@ -3,6 +3,8 @@ import { SkeletonList } from "@/components/Marks";
 import { Fetched, Notice, Panel, Screen, Toggle } from "@/components/ui";
 import { useAlerts, useChangeAlerts } from "@/lib/data";
 
+const KINDS = ["signups", "payments", "limits"] as const;
+
 export default function AlertsPage() {
   const { t } = useTranslation();
   const alerts = useAlerts();
@@ -13,14 +15,14 @@ export default function AlertsPage() {
         {(found) => (
           <>
             <Panel>
-              {(["signups", "limits"] as const).map((kind) => (
+              {KINDS.filter((kind) => found[kind] !== undefined).map((kind) => (
                 <Toggle
                   key={kind}
                   label={t(`alerts.${kind}`)}
                   tip={t(`alerts.${kind}Tip`)}
                   // Moves at once, and goes back if it isn't saved
                   value={
-                    { ...found, ...(change.isPending && change.variables) }[
+                    !!{ ...found, ...(change.isPending && change.variables) }[
                       kind
                     ]
                   }

@@ -292,6 +292,8 @@
   "alerts": {
     "title": "Alerts",
     "text": "Email notifications about your apps.",
+    "payments": "New payments",
+    "paymentsTip": "Sent for each payment received, with the item, the amount, the fee, the customer and the payment method.",
     "signups": "New accounts",
     "limits": "Limits reached",
     "signupsTip": "Sent for each registration in any app, with the user, the login method and the origin.",

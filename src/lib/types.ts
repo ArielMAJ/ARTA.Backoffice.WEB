@@ -342,7 +342,8 @@ export type PersonChange = Pick<
 
 export interface Company {
   id: string;
-  cnpj: string;
+  /** Of any country, as it was written. Empty when there is none */
+  tax_id: string;
   name: string;
   people: number;
   suspended: boolean;

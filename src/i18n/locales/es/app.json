@@ -537,7 +537,7 @@
       "services": "Servicios",
       "services_by_ai": "Registrados con IA"
     },
-    "search": "Buscar por nombre o CNPJ",
+    "search": "Buscar por nombre o identificación fiscal",
     "none": "Ninguna empresa encontrada.",
     "people_one": "{{count}} usuario",
     "people_other": "{{count}} usuarios",

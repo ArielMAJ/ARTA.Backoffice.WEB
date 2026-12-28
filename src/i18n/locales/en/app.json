@@ -537,7 +537,7 @@
       "services": "Services",
       "services_by_ai": "Recorded with AI"
     },
-    "search": "Search by name or CNPJ",
+    "search": "Search by name or tax ID",
     "none": "No companies found.",
     "people_one": "{{count}} user",
     "people_other": "{{count}} users",

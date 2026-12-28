@@ -16,7 +16,7 @@ import {
 import { useCompany, useCreditRules, useSuspend } from "@/lib/data";
 import { shortDate } from "@/lib/dates";
 import { money } from "@/lib/metered";
-import { cost, number, showCnpj } from "@/lib/numbers";
+import { cost, number } from "@/lib/numbers";
 import { usePlanNames } from "@/lib/plan-names";
 import { useIsWide } from "@/lib/theme";
 import type { WholeCompany } from "@/lib/types";
@@ -28,11 +28,11 @@ export default function CompanyPage() {
     company: string;
   }>();
   const company = useCompany(app, id);
-  const { name, cnpj, city } = company.data ?? {};
+  const { name, tax_id, city } = company.data ?? {};
   return (
     <Screen
       title={name ?? t("companies.one")}
-      subtitle={cnpj && [showCnpj(cnpj), city].filter(Boolean).join(" · ")}
+      subtitle={[tax_id, city].filter(Boolean).join(" · ")}
     >
       <Fetched query={company} placeholder={<SkeletonList rows={3} />}>
         {(data) => <Company app={app} company={data} />}

@@ -1,6 +1,5 @@
 import i18n from "../src/i18n";
 import { meterDraft, meteredPrice, money, readMeter } from "../src/lib/metered";
-import { showCnpj } from "../src/lib/numbers";
 import { doorOf, firstName, minutesOf } from "../src/lib/people";
 import { limitsOf, problemsOf, writtenOf } from "../src/lib/uploads";
 import { parentOf } from "../src/lib/way-back";
@@ -35,11 +34,6 @@ it("knows how to call someone, and how long they were there", () => {
   const from = "2026-12-27T17:20:00Z";
   expect(minutesOf(from, "2026-12-27T17:26:10Z")).toBe(6);
   expect(minutesOf(from, "2026-12-27T17:20:05Z")).toBe(1);
-});
-
-it("writes a CNPJ, also with letters", () => {
-  expect(showCnpj("12345678000190")).toBe("12.345.678/0001-90");
-  expect(showCnpj("12ABC34501DE35")).toBe("12.ABC.345/01DE-35");
 });
 
 it("goes back to the list", () => {

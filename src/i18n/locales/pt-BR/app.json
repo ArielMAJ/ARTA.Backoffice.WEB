@@ -542,7 +542,7 @@
       "services": "Serviços",
       "services_by_ai": "Registrados com IA"
     },
-    "search": "Buscar por nome ou CNPJ",
+    "search": "Buscar por nome ou identificação fiscal",
     "none": "Nenhuma empresa encontrada.",
     "people_one": "{{count}} usuário",
     "people_other": "{{count}} usuários",

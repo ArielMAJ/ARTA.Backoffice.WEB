@@ -94,7 +94,7 @@ export class FakeApi {
   /** If the app can be opened as someone */
   allowsVisits = true;
   company = {
-    ...{ id: "c-1", cnpj: "12345678000190", name: "Boa Viagem", people: 1 },
+    ...{ id: "c-1", tax_id: "T-2026 88", name: "Boa Viagem", people: 1 },
     ...{ suspended: false, plan: "team", credits: 1400 },
     ...{ ai_calls: 3, ai_cost_usd: 0.61, city: "", services_of_the_month: 82 },
     team: [

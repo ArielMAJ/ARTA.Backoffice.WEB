@@ -685,7 +685,7 @@ test("suspends a company, and lets it come back", async ({ page, api }) => {
   await page.getByRole("link", { name: /Gestão/ }).click();
   await expect(page.getByText("1,204")).toBeVisible();
   await page.getByRole("link", { name: /Boa Viagem/ }).click();
-  await expect(page.getByText("12.345.678/0001-90")).toBeVisible();
+  await expect(page.getByText("T-2026 88")).toBeVisible();
   await button(page, "Suspend").click();
   await button(page, "Suspend").last().click();
   await expect(page.getByText("Suspended", { exact: true })).toBeVisible();

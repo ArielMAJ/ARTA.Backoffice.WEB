@@ -11,7 +11,7 @@ export interface OfferDraft {
   limits: string[];
   highlighted: string;
   general: Record<GeneralName, string>;
-  packs: { id: string; price: string; credits: string }[];
+  packs: { id: string; price: string; dollars: string; credits: string }[];
 }
 
 export const GENERAL = [
@@ -42,7 +42,18 @@ const LEAST: Partial<Record<GeneralName, number>> = {
 };
 
 /** What isn't a limit of the app. The others have the name that the app gave them */
-export const FIXED = ["name", "month", "six", "week", "session"] as const;
+export const FIXED = [
+  "name",
+  "month",
+  "month_usd",
+  "six",
+  "six_usd",
+  "week",
+  "session",
+] as const;
+/** The cells that are a price, which can be empty */
+export const isPrice = (cell: string): boolean =>
+  ["month", "month_usd", "six", "six_usd"].includes(cell);
 export const REFERRAL = "referral";
 const limitCell = (key: string) => `limit.${key}`;
 export const cellsOf = ({ limits }: Pick<OfferDraft, "limits">): string[] => [
@@ -77,7 +88,12 @@ export function readPrice(text: string): number | null | undefined {
     : undefined;
 }
 
+/** "US$" and not only "$", which many countries write for their own */
 export const price = (cents: number, currency = "BRL"): string =>
+  currency === "USD"
+    ? written(cents, currency).replace(/(US)?\$/, "US$$")
+    : written(cents, currency);
+const written = (cents: number, currency: string): string =>
   (cents / 100).toLocaleString(i18n.language, {
     style: "currency",
     currency,
@@ -92,7 +108,9 @@ const cellsIn = (
 ): Record<string, string> => ({
   name: plan.name,
   month: moneyOf(plan.prices["1"]),
+  month_usd: moneyOf(plan.prices_usd?.["1"]),
   six: moneyOf(plan.prices["6"]),
+  six_usd: moneyOf(plan.prices_usd?.["6"]),
   week: decimal(plan.week),
   session: decimal(plan.session),
   ...Object.fromEntries(
@@ -117,9 +135,10 @@ export function toDraft(offer: Offer): OfferDraft {
     general: Object.fromEntries(
       GENERAL.map((name) => [name, String(offer[name])])
     ) as OfferDraft["general"],
-    packs: offer.packs.map(({ id, price, credits }) => ({
+    packs: offer.packs.map(({ id, price, price_usd, credits }) => ({
       id,
       price: moneyOf(price),
+      dollars: moneyOf(price_usd ?? undefined),
       credits: String(credits),
     })),
   };
@@ -133,7 +152,7 @@ const isWhole = (text: string, most: number, least = 0): boolean => {
 /** Whether what is written in a cell can be saved. */
 export function isCellWrong(cell: string, text: string): boolean {
   if (cell === "name") return !text.trim() || text.trim().length > 40;
-  if (cell === "month" || cell === "six") return readPrice(text) === undefined;
+  if (isPrice(cell)) return readPrice(text) === undefined;
   if (cell === "week" || cell === "session") {
     const times = readDecimal(text);
     return times === undefined || times > 1000;
@@ -144,10 +163,26 @@ export const isGeneralWrong = (name: GeneralName, text: string): boolean =>
   !isWhole(text, MOST[name], LEAST[name]);
 export const isPackWrong = (pack: OfferDraft["packs"][number]) => ({
   price: !readPrice(pack.price),
+  dollars: readPrice(pack.dollars) === undefined,
   credits: !isWhole(pack.credits, 1_000_000, 1),
 });
 
-export type Problem = "fields" | "oneFree" | "noPlans";
+export type Problem = "fields" | "oneFree" | "noPlans" | "dollars";
+
+/** With only some of the prices in dollars, everyone would pay in reais */
+function hasSomeDollars({ plans, packs }: OfferDraft): boolean {
+  const pairs = [
+    ...plans.flatMap(({ cells }) => [
+      [cells.month, cells.month_usd],
+      [cells.six, cells.six_usd],
+    ]),
+    ...packs.map(({ price, dollars }) => [price, dollars]),
+  ].map((pair) => pair.map((text) => !!readPrice(text ?? "")));
+  return (
+    pairs.some(([, dollars]) => dollars) &&
+    pairs.some(([reais, dollars]) => reais !== dollars)
+  );
+}
 
 /** Why it can't be saved, or null. */
 export function problemOf(draft: OfferDraft): Problem | null {
@@ -163,7 +198,8 @@ export function problemOf(draft: OfferDraft): Problem | null {
   const free = draft.plans.filter(
     ({ cells }) => !readPrice(cells.month) && !readPrice(cells.six)
   );
-  return free.length === 1 ? null : "oneFree";
+  if (free.length !== 1) return "oneFree";
+  return hasSomeDollars(draft) ? "dollars" : null;
 }
 
 /** What is sent. Only for a draft without problems */
@@ -178,11 +214,15 @@ export function fromDraft(
     gateway,
     currency,
     plans: draft.plans.map(({ id, cells }) => {
-      const [month, six] = [readPrice(cells.month), readPrice(cells.six)];
+      const pricesOf = (month: string, six: string) => {
+        const [one, all] = [readPrice(month ?? ""), readPrice(six ?? "")];
+        return { ...(one && { 1: one }), ...(all && { 6: all }) };
+      };
       return {
         id,
         name: cells.name.trim(),
-        prices: { ...(month && { 1: month }), ...(six && { 6: six }) },
+        prices: pricesOf(cells.month, cells.six),
+        prices_usd: pricesOf(cells.month_usd, cells.six_usd),
         week: readDecimal(cells.week) ?? 0,
         session: readDecimal(cells.session) ?? 0,
         limits: Object.fromEntries(
@@ -192,9 +232,10 @@ export function fromDraft(
         is_highlighted: id === draft.highlighted,
       };
     }),
-    packs: draft.packs.map(({ id, price, credits }) => ({
+    packs: draft.packs.map(({ id, price, dollars, credits }) => ({
       id,
       price: readPrice(price)!,
+      price_usd: readPrice(dollars) ?? null,
       credits: whole(credits),
     })),
     ...(Object.fromEntries(
@@ -218,7 +259,9 @@ export function withPlan(draft: OfferDraft, name: string): OfferDraft | null {
   if (!id || draft.plans.some((plan) => plan.id === id)) return null;
   const last = draft.plans.at(-1)?.cells ?? {
     month: "",
+    month_usd: "",
     six: "",
+    six_usd: "",
     week: "0",
     session: "0",
     [REFERRAL]: "0",
@@ -245,6 +288,6 @@ export function withPack(draft: OfferDraft): OfferDraft {
   const used = new Set(draft.packs.map(({ id }) => id));
   let number = 1;
   while (used.has(`pack-${number}`)) number += 1;
-  const pack = { id: `pack-${number}`, price: "", credits: "" };
+  const pack = { id: `pack-${number}`, price: "", dollars: "", credits: "" };
   return { ...draft, packs: [...draft.packs, pack] };
 }

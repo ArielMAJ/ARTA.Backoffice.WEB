@@ -220,6 +220,8 @@ export interface OfferPlan {
   name: string;
   /** By how many months are paid at once. Empty in the free one */
   prices: Partial<Record<"1" | "6", number>>;
+  /** The same, for who isn't in Brazil */
+  prices_usd?: Partial<Record<"1" | "6", number>>;
   /** How many times `week_credits` */
   week: number;
   session: number;
@@ -234,7 +236,12 @@ export interface Offer {
   gateway: string;
   currency: string;
   plans: OfferPlan[];
-  packs: { id: string; price: number; credits: number }[];
+  packs: {
+    id: string;
+    price: number;
+    price_usd?: number | null;
+    credits: number;
+  }[];
   week_credits: number;
   trial_days: number;
   invited_trial_days: number;
@@ -271,6 +278,7 @@ export interface Subscriber {
   plan: string;
   months: number;
   price: number;
+  currency?: string;
   status: string;
   ends_at_period: boolean;
   created_at: string;
@@ -278,7 +286,20 @@ export interface Subscriber {
   ended_at: string | null;
 }
 
+/** Who already had a trial, and accounts that may be of the same person */
+export interface Trials {
+  /** In the last 30 days, by what was already known */
+  refused: Partial<Record<TrialReason, number>>;
+  alike: { owners: string[]; began_at: string[] }[];
+  /** By the id of the owner, of the apps that say it */
+  names: Record<string, string>;
+}
+export type TrialReason = "person" | "document" | "email" | "browser" | "card";
+
 export interface SalesOverview {
+  /** What was sold in dollars, which isn't in the other two */
+  monthly_usd?: number;
+  received_usd?: number;
   by_plan: Record<string, number>;
   trials: number;
   late: number;

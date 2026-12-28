@@ -9,6 +9,7 @@ import { price } from "@/lib/offer";
 import { font, useTheme } from "@/lib/theme";
 import type { Subscriber } from "@/lib/types";
 import { Coupons } from "./Coupons";
+import { TrialsPanel } from "./Trials";
 import { Skeleton, SkeletonList, aligned } from "./Marks";
 import { OfferPanels } from "./Offer";
 import { Button, Fetched, Field, Icon, Panel, Row, Text } from "./ui";
@@ -20,6 +21,7 @@ export function PlansPart({ app }: { app: string }) {
       <Summary app={app} />
       <OfferPanels app={app} />
       <Coupons app={app} />
+      <TrialsPanel app={app} />
       <Subscribers app={app} />
     </>
   );
@@ -45,6 +47,13 @@ function Summary({ app }: { app: string }) {
             {[
               [t("plans.monthly"), price(all.monthly)],
               [t("plans.received"), price(all.received)],
+              // Never added to the reais, and only when there is something
+              ...(all.monthly_usd
+                ? [[t("plans.monthlyUsd"), price(all.monthly_usd, "USD")]]
+                : []),
+              ...(all.received_usd
+                ? [[t("plans.receivedUsd"), price(all.received_usd, "USD")]]
+                : []),
               ...Object.entries(all.by_plan).map(([plan, count]) => [
                 t("plans.with", { plan: nameOf(plan) }),
                 number(count),
@@ -157,7 +166,7 @@ function Subscribers({ app }: { app: string }) {
                     </Text>
                   </View>
                   <Text kind="figure" style={aligned}>
-                    {price(one.price)}
+                    {price(one.price, one.currency)}
                   </Text>
                   <Icon name="chevron-right" color={theme.muted} />
                 </Pressable>

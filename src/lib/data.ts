@@ -35,6 +35,7 @@ import type {
   SalesOverview,
   ServiceName,
   Subscriber,
+  Trials,
   Totals,
   Usage,
   WholeCompany,
@@ -239,6 +240,12 @@ export const useSales = (app: string) =>
   useQuery({
     queryKey: [...billingOf(app), "overview"],
     queryFn: () => call<SalesOverview>(at(app, "billing/overview")),
+  });
+
+export const useTrials = (app: string) =>
+  useQuery({
+    queryKey: [...billingOf(app), "trials"],
+    queryFn: () => call<Trials>(at(app, "billing/trials")),
   });
 
 export const useSubscribers = (app: string, search: string) =>

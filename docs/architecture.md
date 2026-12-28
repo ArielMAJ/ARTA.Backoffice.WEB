@@ -17,9 +17,14 @@ flowchart LR
 flowchart TB
     login["/login"] --> apps["/ every app"]
     apps --- alerts["/alerts<br>emails about new accounts and limits"]
+    apps --- people["/people<br>accounts of every app"]
+    people --> person["/people/app/id<br>edit, block, open the app as them"]
+    apps --> companies["/apps/id/companies<br>only of an app that has them"]
+    companies --> company["/apps/id/companies/id<br>its people, its use, suspend"]
+    company --- person
     apps --> logins["/apps/id/logins<br>types of login, who gets in, how many"]
     apps --> features["/apps/id/features"]
-    apps --> credits["/apps/id/credits<br>use, cost, accounts, rules"]
+    apps --> credits["/apps/id/credits<br>use, cost, quality of the AI, accounts, rules"]
     apps --> plans["/apps/id/plans<br>prices, limits, coupons, who pays"]
     apps --> keys["/apps/id/keys"]
     credits --> owner["/apps/id/credits/owner<br>give, limits, history"]
@@ -42,6 +47,26 @@ Every page has its own address, and opening one asks for the login and comes bac
 ## The password again
 
 Logins and keys open everything else, so the API answers `PASSWORD_AGAIN` when the password was written long ago. `PasswordAgain` sends the person to ARTA for it and back to the same page. What was being written waits in this tab (`useDraft`), and logging out forgets it.
+
+## Opening an app as one of its users
+
+```mermaid
+sequenceDiagram
+    participant P as Page of the person
+    participant A as API
+    participant G as The app, in a new tab
+    P->>P: only to look or also to change, and why
+    P->>G: opens an empty tab, while the button is pressed
+    P->>A: POST /people/gestao/41/visits
+    alt The password was written long ago
+        A-->>P: PASSWORD_AGAIN. The tab closes, and what was written waits
+    else
+        A-->>P: a code that works once, and the address of the app
+        P->>G: /visit, with the code after the #
+    end
+```
+
+Browsers refuse a tab that opens after an answer, so it opens first. What comes after the `#` never goes to a server nor to its log. The button only appears where the logins of the app allow it.
 
 ## A login that ends
 

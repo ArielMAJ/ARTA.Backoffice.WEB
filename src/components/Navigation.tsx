@@ -1,4 +1,4 @@
-import { router, usePathname } from "expo-router";
+import { type Href, router, usePathname } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, View } from "react-native";
@@ -130,6 +130,12 @@ function SideMenu() {
           onPress={() => router.navigate("/")}
         />
         <Item
+          icon="users"
+          label={t("people.title")}
+          current={path.startsWith("/people")}
+          onPress={() => router.navigate("/people" as Href)}
+        />
+        <Item
           icon="bell"
           label={t("alerts.title")}
           current={path === "/alerts"}
@@ -233,6 +239,22 @@ function TopBar() {
       </Pressable>
       <Sheet open={open} title={t("nav.menu")} onClose={() => setOpen(false)}>
         <Account />
+        <SheetLink
+          icon="grid"
+          label={t("nav.apps")}
+          onPress={() => {
+            setOpen(false);
+            router.navigate("/");
+          }}
+        />
+        <SheetLink
+          icon="users"
+          label={t("people.title")}
+          onPress={() => {
+            setOpen(false);
+            router.navigate("/people" as Href);
+          }}
+        />
         <SheetLink
           icon="bell"
           label={t("alerts.title")}

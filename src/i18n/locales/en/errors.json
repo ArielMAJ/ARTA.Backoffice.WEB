@@ -31,5 +31,11 @@
   "ALREADY_OVER": "Enter a future date.",
   "NO_PLANS": "Register the plans before turning sales on.",
   "ONE_FREE_PLAN": "Exactly one plan without a price is required.",
-  "REPEATED_ID": "Two items have the same ID."
+  "REPEATED_ID": "Two items have the same ID.",
+  "WRONG_PERSON_NAME": "Enter a name of up to 255 characters.",
+  "WRONG_EMAIL": "Enter a valid email.",
+  "EMAIL_IN_USE": "Another account of this app already uses this email.",
+  "NO_LINK": "This app does not send emails, or the account cannot log in.",
+  "VISITS_OFF": "Opening as a user is turned off in this app.",
+  "BLOCKED": "This account cannot log in to the app."
 }

@@ -166,6 +166,7 @@ test("turns the ARTA login on, with the usual address already written", async ({
   await page.goto("/");
   await expect(page.getByText("Email and password")).toBeVisible();
   await page.getByRole("link", { name: /Gestão/ }).click();
+  await page.getByRole("radio", { name: "Access" }).click();
   await expect(button(page, "Save")).toBeDisabled();
   await page.getByRole("switch", { name: "ARTA account" }).click();
   const back = page.getByLabel("Authorized address 1");
@@ -253,7 +254,7 @@ test("changes the rules of the credits", async ({ page, api }) => {
   await expect(page.getByText("Enter a whole number")).toBeVisible();
   await expect(button(page, "Save")).toBeDisabled();
   await page.getByLabel("Total daily limit", { exact: true }).fill("200");
-  await page.getByLabel("photo").fill("3");
+  await page.getByLabel("photo", { exact: true }).fill("3");
   await button(page, "Save").click();
   await expect.poll(() => api.rules.project_daily_limit).toBe(200);
   expect(api.rules.prices).toEqual({ photo: 3, text: 1 });
@@ -314,16 +315,23 @@ test.describe("Portuguese, in the dark", () => {
       "credits",
       "keys",
       "credits/7",
+      "companies",
+      "companies/c-1",
+      "/people",
+      "/people/gestao/41",
       "/alerts",
     ]) {
       const inApp = path && !path.startsWith("/");
       await page.goto(inApp ? `/apps/gestao/${path}` : path);
-      await expect(page.getByRole("heading")).toBeVisible();
+      await expect(page.getByRole("heading").first()).toBeVisible();
       await page.waitForLoadState("networkidle");
       const outside = await page.evaluate(
         () =>
           [...document.querySelectorAll("#root *")].filter(
-            (one) => one.getBoundingClientRect().right > innerWidth + 1
+            (one) =>
+              one.getBoundingClientRect().right > innerWidth + 1 &&
+              // The parts of an app move to the side on their own
+              !one.closest("[role=radiogroup]")
           ).length
       );
       expect([path, outside]).toEqual([path, 0]);
@@ -575,4 +583,142 @@ test("opens the credits of who pays", async ({ page, api }) => {
   await page.goto("/apps/gestao/plans");
   await page.getByRole("link", { name: /Team · 7/ }).click();
   await expect(page).toHaveURL(/\/apps\/gestao\/credits\/7$/);
+});
+
+test("finds someone, whatever the app", async ({ page, api }) => {
+  await page.goto("/people");
+  const search = page.getByLabel("Search users");
+  await search.fill("nobody");
+  await expect(page.getByText("No users found")).toBeVisible();
+  await search.fill("maria");
+  await page.getByRole("link", { name: /Maria Souza/ }).click();
+  await expect(page).toHaveURL(/\/people\/gestao\/41$/);
+  await expect(page.getByText("Password, Google")).toBeVisible();
+  // An email in an address would stay in the logs
+  expect(api.sent.at(-1)).toMatchObject({
+    path: "/people/search",
+    body: { app: "", search: "maria", offset: 0 },
+  });
+  await page.getByRole("link", { name: /Boa Viagem/ }).click();
+  await expect(page).toHaveURL(/\/apps\/gestao\/companies\/c-1$/);
+  await button(page, "Back").click();
+  await expect(page).toHaveURL(/\/people\/gestao\/41$/);
+});
+
+test("opens the app as someone, after the password and with a reason", async ({
+  page,
+  api,
+  context,
+}) => {
+  api.isOld = true;
+  await page.goto("/people/gestao/41");
+  await button(page, "Open as Maria").click();
+  const open = button(page, "Open Gestão");
+  await expect(open).toBeDisabled();
+  await page.getByRole("radio", { name: "View and change" }).click();
+  await page.getByLabel("Reason", { exact: true }).fill("Blank report");
+  await open.click();
+  await expect(page.getByText("Confirm your password").first()).toBeVisible();
+  // No tab is left behind
+  await expect.poll(() => context.pages().length).toBe(1);
+
+  api.isOld = false;
+  await page.goto("/people/gestao/41");
+  await expect(page.getByLabel("Reason", { exact: true })).toHaveValue(
+    "Blank report"
+  );
+  const opened = context.waitForEvent("page");
+  await open.click();
+  const tab = await opened;
+  await tab.waitForURL("**/visit#code=c0de");
+  expect(await tab.evaluate(() => window.opener)).toBeNull();
+  await expect(open).toHaveCount(0);
+  expect(api.sent.at(-1)).toMatchObject({
+    path: "/people/gestao/41/visits",
+    body: { reason: "Blank report", can_change: true },
+  });
+});
+
+test("an app is opened as someone only when it allows it", async ({
+  page,
+  api,
+}) => {
+  api.allowsVisits = false;
+  await page.goto("/people/gestao/41");
+  await expect(button(page, "Edit")).toBeVisible();
+  await expect(button(page, "Open as Maria")).toHaveCount(0);
+  await page.goto("/apps/gestao/logins");
+  await page.getByRole("switch", { name: "Allow opening as a user" }).click();
+  await expect.poll(() => api.allowsVisits).toBe(true);
+  await page.goto("/people/gestao/41");
+  await expect(button(page, "Open as Maria")).toBeVisible();
+});
+
+test("changes and blocks an account", async ({ page, api }) => {
+  await page.goto("/people/gestao/41");
+  await button(page, "Edit").click();
+  const email = page.getByLabel("Email", { exact: true });
+  await expect(button(page, "Save")).toBeDisabled();
+  await email.fill("taken@example.com");
+  await button(page, "Save").click();
+  await expect(page.getByText("already uses this email")).toBeVisible();
+  await email.fill("new@example.com");
+  await button(page, "Save").click();
+  await expect(email).toHaveCount(0);
+  await expect(page.getByText("new@example.com · Gestão")).toBeVisible();
+
+  await button(page, "Block").click();
+  await expect(page.getByText("Block Maria Souza?")).toBeVisible();
+  await button(page, "Cancel").click();
+  await expect(page.getByText("Block Maria Souza?")).toHaveCount(0);
+  expect(api.person.is_blocked).toBe(false);
+  await button(page, "Block").click();
+  await button(page, "Block").last().click();
+  await expect(page.getByText("Blocked", { exact: true })).toBeVisible();
+  await expect(button(page, "Open as Maria")).toHaveCount(0);
+  await button(page, "Unblock").click();
+  await expect.poll(() => api.person.is_blocked).toBe(false);
+});
+
+test("suspends a company, and lets it come back", async ({ page, api }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Gestão/ }).click();
+  await expect(page.getByText("1,204")).toBeVisible();
+  await page.getByRole("link", { name: /Boa Viagem/ }).click();
+  await expect(page.getByText("T-2026 88")).toBeVisible();
+  await button(page, "Suspend").click();
+  await button(page, "Suspend").last().click();
+  await expect(page.getByText("Suspended", { exact: true })).toBeVisible();
+  expect(api.sent.at(-1)?.body).toEqual({ suspended: true });
+  await button(page, "Restore").click();
+  await expect.poll(() => api.company.suspended).toBe(false);
+});
+
+test("changes what can be sent to the AI, and its price", async ({
+  page,
+  api,
+}) => {
+  Object.assign(api.rules, {
+    metered: {
+      ...{ currency: "BRL", rate: 5.5, times: 3 },
+      ...{ minimum: 1, step: 5, most: 200 },
+    },
+  });
+  await page.goto("/apps/gestao/credits");
+  await expect(page.getByText("86%")).toBeVisible();
+  const files = page.getByLabel("Files per upload", { exact: true });
+  await files.fill("9");
+  await expect(page.getByText("Enter a value from 1 to 4.")).toBeVisible();
+  await files.fill("3");
+  await button(page, "Save upload limits").click();
+  await expect.poll(() => api.limits.files).toBe(3);
+
+  await page.getByLabel("Dollar rate", { exact: true }).fill("6");
+  await button(page, "Save").click();
+  await expect
+    .poll(() => (api.rules as { metered?: unknown }).metered)
+    .toEqual({
+      ...{ currency: "BRL", rate: 6, times: 3 },
+      ...{ minimum: 1, step: 5, most: 200 },
+    });
 });

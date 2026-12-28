@@ -50,6 +50,8 @@ export interface Logins {
   login_url: string;
   /** Missing with an older ARTA.SSO, as the counts */
   access?: Access;
+  /** If who takes care of the platform can open it as one of its users */
+  allows_visits?: boolean;
   accounts?: number;
   /** People with a login that works now */
   online?: number;
@@ -64,7 +66,14 @@ export interface LoginChange {
     | "on"
     | "off"
     | "key_added"
-    | "key_removed";
+    | "key_removed"
+    | "account_changed"
+    | "account_blocked"
+    | "account_unblocked"
+    | "account_left"
+    | "password_sent"
+    | "visits_on"
+    | "visits_off";
   detail: string;
   /** Empty when the account doesn't exist anymore */
   by: string;
@@ -86,6 +95,8 @@ export interface Apps {
   /** The ones that this backoffice takes care of */
   services: ServiceName[];
   unavailable: ServiceName[];
+  /** The apps that have companies. Missing with an older server */
+  with_companies?: string[];
 }
 
 /** The keys that were made. The ones of a service that failed are missing */
@@ -117,6 +128,19 @@ export interface CreditRules {
   owner_daily_limit: number | null;
   project_daily_limit: number | null;
   prices: Record<string, number>;
+  /** When the price follows the cost. An app without it doesn't say it */
+  metered?: Metered | null;
+}
+
+/** One credit is one cent of this currency */
+export interface Metered {
+  currency: string;
+  /** How much one dollar is */
+  rate: number;
+  times: number;
+  minimum: number;
+  step: number;
+  most: number;
 }
 
 export interface AllCreditRules extends CreditRules {
@@ -263,4 +287,118 @@ export interface SalesOverview {
   /** In the last 30 days, as `ended` */
   received: number;
   ended: number;
+}
+
+/** An account of an app, whatever the app */
+export interface PersonRow {
+  id: number;
+  name: string;
+  email: string;
+  app: string;
+  app_name: string;
+  is_blocked: boolean;
+}
+
+export interface Visit {
+  /** Empty when that account doesn't exist anymore */
+  by: string;
+  reason: string;
+  can_change: boolean;
+  opened_at: string;
+  /** Null while it goes on */
+  ended_at: string | null;
+}
+
+export type CompanyRole = "admin" | "manager" | "staff";
+
+export interface Person extends PersonRow {
+  is_email_confirmed: boolean;
+  language: string | null;
+  created_at: string;
+  has_password: boolean;
+  providers: string[];
+  is_online: boolean;
+  /** Of its app */
+  allows_visits: boolean;
+  visits: Visit[];
+  /** Null when the app has none */
+  companies:
+    | {
+        id: string;
+        name: string;
+        role: CompanyRole;
+        plan: string | null;
+        suspended: boolean;
+      }[]
+    | null;
+  /** The app has them, and didn't answer */
+  is_missing_companies: boolean;
+}
+
+export type PersonChange = Pick<
+  Person,
+  "name" | "email" | "is_email_confirmed"
+>;
+
+export interface Company {
+  id: string;
+  /** Of any country, as it was written. Empty when there is none */
+  tax_id: string;
+  name: string;
+  people: number;
+  suspended: boolean;
+  plan: string | null;
+  credits: number | null;
+  /** In the last 30 days */
+  ai_calls: number;
+  ai_cost_usd: number;
+}
+
+export interface WholeCompany extends Company {
+  city: string;
+  services_of_the_month: number;
+  team: {
+    id: number;
+    name: string;
+    email: string;
+    role: CompanyRole;
+    seen_at: string;
+  }[];
+}
+
+export type Totals = Record<
+  "companies" | "people" | "active_people" | "services" | "services_by_ai",
+  number
+>;
+
+export interface ModelUse {
+  task: string;
+  model: string;
+  calls: number;
+  failed: number;
+  fallback: number;
+  cost_usd: number;
+  cost_per_call: number;
+  tokens_per_second: number | null;
+  p50_ms: number;
+  p95_ms: number;
+}
+
+/** Of the last days */
+export interface AiQuality {
+  days: number;
+  models: ModelUse[];
+  reviewed: number;
+  /** Saved as the AI read them */
+  untouched: number;
+  fields: { name: string; read: number; corrected: number }[];
+}
+
+/** Of what is sent to the AI */
+export interface Limits {
+  short_audio: number;
+  longest_audio: number;
+  photo_mb: number;
+  files: number;
+  mcp_daily: number;
 }

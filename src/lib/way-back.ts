@@ -6,7 +6,9 @@ let visited: string[] = [];
 
 const PARENTS: [RegExp, (path: string) => string][] = [
   [/^\/apps\/[^/]+\/credits\/./, (path) => path.replace(/\/[^/]+$/, "")],
-  [/^\/(apps\/.|alerts$)/, () => "/"],
+  [/^\/apps\/[^/]+\/companies\/./, (path) => path.replace(/\/[^/]+$/, "")],
+  [/^\/people\/./, () => "/people"],
+  [/^\/(apps\/.|alerts$|people$)/, () => "/"],
 ];
 
 /** The page that each one is inside of. The first one is in none. */

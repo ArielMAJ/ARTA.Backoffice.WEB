@@ -11,25 +11,33 @@ import { type Request, call } from "./api";
 import { accessOf } from "./access";
 import type { Draft } from "./logins";
 import type {
+  AiQuality,
   Alerts,
   AllCreditRules,
   Apps,
+  Company,
   Coupon,
   CouponIn,
   CreditRules,
   Feature,
   FeatureRules,
   Key,
+  Limits,
   LoginChange,
   NewKeys,
   Offer,
   Owner,
   OwnerRow,
   OwnerRules,
+  Person,
+  PersonChange,
+  PersonRow,
   SalesOverview,
   ServiceName,
   Subscriber,
+  Totals,
   Usage,
+  WholeCompany,
 } from "./types";
 
 const APPS: QueryKey = ["apps"];
@@ -38,6 +46,8 @@ const loginsOf = (app: string): QueryKey => ["logins", app];
 const creditsOf = (app: string): QueryKey => ["credits", app];
 const billingOf = (app: string): QueryKey => ["billing", app];
 const featuresOf = (app: string): QueryKey => ["features", app];
+const PEOPLE: QueryKey = ["people"];
+const ownOf = (app: string): QueryKey => ["own", app];
 const at = (app: string, rest: string) => `/apps/${app}/${rest}`;
 const ownerAt = (app: string, owner: string) =>
   at(app, `credits/owners/${encodeURIComponent(owner)}`);
@@ -260,4 +270,115 @@ export const useEndCoupon = (app: string) =>
   useSend<string>(
     (id) => [at(app, `billing/coupons/${id}/disable`), { method: "POST" }],
     billingOf(app)
+  );
+
+// The accounts of the apps, and opening an app as one of them
+
+export const usePeople = (app: string, search: string) =>
+  useInfiniteQuery({
+    queryKey: [...PEOPLE, "search", app, search],
+    queryFn: ({ pageParam: offset }) =>
+      call<PersonRow[]>("/people/search", { body: { app, search, offset } }),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) =>
+      last.length === PAGE ? all.length * PAGE : undefined,
+    placeholderData: keepPreviousData,
+  });
+
+type Who = Pick<Person, "app" | "id">;
+const personAt = ({ app, id }: Who, rest = "") => `/people/${app}/${id}${rest}`;
+
+export const usePerson = (app: string, id: string) =>
+  useQuery({
+    queryKey: [...PEOPLE, app, id],
+    queryFn: () => call<Person>(`/people/${app}/${id}`),
+  });
+
+export const useChangePerson = (who: Who) =>
+  useSend<PersonChange>(
+    (body) => [personAt(who), { method: "PUT", body }],
+    PEOPLE,
+    loginsOf(who.app)
+  );
+
+export const useBlockPerson = (who: Who) =>
+  useSend<boolean>(
+    (is_blocked) => [
+      personAt(who, "/blocked"),
+      { method: "PUT", body: { is_blocked } },
+    ],
+    PEOPLE,
+    loginsOf(who.app)
+  );
+
+export const useEndLogins = (who: Who) =>
+  useSend<void>(
+    () => [personAt(who, "/end"), { method: "POST" }],
+    PEOPLE,
+    loginsOf(who.app)
+  );
+
+export const useSendPasswordLink = (who: Who) =>
+  useSend<void>(
+    () => [personAt(who, "/password-link"), { method: "POST" }],
+    loginsOf(who.app)
+  );
+
+export const useVisit = (who: Who) =>
+  useSend<
+    { reason: string; can_change: boolean },
+    { code: string; url: string }
+  >((body) => [personAt(who, "/visits"), { body }], PEOPLE);
+
+export const useAllowVisits = (app: string) =>
+  useSend<boolean>(
+    (allows_visits) => [
+      at(app, "logins/visits"),
+      { method: "PUT", body: { allows_visits } },
+    ],
+    APPS,
+    PEOPLE,
+    loginsOf(app)
+  );
+
+// What only one app has, and the app itself answers
+
+const useOwn = <T>(app: string, rest: string) =>
+  useQuery({
+    queryKey: [...ownOf(app), rest],
+    queryFn: () => call<T>(at(app, rest)),
+  });
+
+export const useTotals = (app: string) =>
+  useOwn<Totals>(app, "companies/totals");
+export const useCompany = (app: string, id: string) =>
+  useOwn<WholeCompany>(app, `companies/${id}`);
+export const useAiQuality = (app: string) => useOwn<AiQuality>(app, "ai");
+export const useLimits = (app: string) => useOwn<Limits>(app, "limits");
+
+export const useCompanies = (app: string, search: string) =>
+  useInfiniteQuery({
+    queryKey: [...ownOf(app), "companies", search],
+    queryFn: ({ pageParam: offset }) =>
+      call<Company[]>(at(app, "companies"), { query: { search, offset } }),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) =>
+      last.length === PAGE ? all.length * PAGE : undefined,
+    placeholderData: keepPreviousData,
+  });
+
+export const useSuspend = (app: string, id: string) =>
+  useSend<boolean>(
+    (suspended) => [
+      at(app, `companies/${id}`),
+      { method: "PUT", body: { suspended } },
+    ],
+    ownOf(app),
+    PEOPLE
+  );
+
+export const useChangeLimits = (app: string) =>
+  useSend<Limits>(
+    (body) => [at(app, "limits"), { method: "PUT", body }],
+    ownOf(app)
   );

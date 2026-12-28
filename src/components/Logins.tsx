@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import {
   useAddApp,
+  useAllowVisits,
   useChangeLogins,
   useLoginChanges,
   useTurnLogins,
@@ -19,7 +20,7 @@ import {
 import { problemOf } from "@/lib/access";
 import { useDraft } from "@/lib/draft";
 import { useTheme } from "@/lib/theme";
-import type { LoginMethod, Logins, NewKeys } from "@/lib/types";
+import type { LoginChange, LoginMethod, Logins, NewKeys } from "@/lib/types";
 import { ShowOnce } from "./Keys";
 import { WhoGetsIn } from "./WhoGetsIn";
 import { Reveal } from "./motion";
@@ -36,6 +37,15 @@ import {
   Toggle,
 } from "./ui";
 
+/** Changes with the email of the account in their details */
+const ABOUT_SOMEONE = new Set<LoginChange["what"]>([
+  "account_changed",
+  "account_blocked",
+  "account_unblocked",
+  "account_left",
+  "password_sent",
+]);
+
 const ADDRESS = {
   autoCapitalize: "none",
   autoCorrect: false,
@@ -44,7 +54,16 @@ const ADDRESS = {
 } as const;
 
 /** How people log in to an app, and where they come back to. */
-export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
+export function LoginsPart({
+  app,
+  logins,
+  canVisit,
+}: {
+  app: string;
+  logins: Logins;
+  /** The app knows how to be opened as one of its users */
+  canVisit?: boolean;
+}) {
   const { t } = useTranslation();
   const change = useChangeLogins(app);
   const saved = draftOf(logins);
@@ -157,6 +176,10 @@ export function LoginsPart({ app, logins }: { app: string; logins: Logins }) {
           />
         </Row>
       </Panel>
+      {logins.allows_visits !== undefined &&
+        (canVisit || logins.allows_visits) && (
+          <AllowVisits app={app} isOn={logins.allows_visits} />
+        )}
       <History app={app} />
       <OnAndOff app={app} logins={logins} />
     </>
@@ -241,6 +264,7 @@ function History({ app }: { app: string }) {
                         .split(", ")
                         .map((one) => t(`logins.methods.${one as LoginMethod}`))
                         .join(", ")}`}
+                    {ABOUT_SOMEONE.has(what) && `: ${detail}`}
                   </Text>
                   <Text kind="small" tone="muted">
                     {t("logins.byAndWhen", {
@@ -256,6 +280,23 @@ function History({ app }: { app: string }) {
           )
         }
       </Fetched>
+    </Panel>
+  );
+}
+
+/** Turned off, nobody opens the app as someone else, and who is there leaves. */
+function AllowVisits({ app, isOn }: { app: string; isOn: boolean }) {
+  const { t } = useTranslation();
+  const allow = useAllowVisits(app);
+  return (
+    <Panel>
+      <Toggle
+        label={t("visits.allow")}
+        tip={t("visits.allowTip")}
+        value={allow.isPending ? allow.variables : isOn}
+        onChange={(on) => allow.mutate(on)}
+      />
+      {allow.error && <Notice>{allow.error.message}</Notice>}
     </Panel>
   );
 }

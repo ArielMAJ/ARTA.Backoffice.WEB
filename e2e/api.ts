@@ -87,6 +87,27 @@ export class FakeApi {
   /** The password was written long ago */
   isOld = false;
   alerts: Record<string, boolean> = { signups: true, limits: true };
+  person = {
+    ...{ id: 41, name: "Maria Souza", email: "maria@example.com" },
+    ...{ app: "gestao", app_name: "Gestão", is_blocked: false },
+  };
+  /** If the app can be opened as someone */
+  allowsVisits = true;
+  company = {
+    ...{ id: "c-1", tax_id: "T-2026 88", name: "Boa Viagem", people: 1 },
+    ...{ suspended: false, plan: "team", credits: 1400 },
+    ...{ ai_calls: 3, ai_cost_usd: 0.61, city: "", services_of_the_month: 82 },
+    team: [
+      {
+        ...{ id: 41, name: "Maria Souza", email: "maria@example.com" },
+        ...{ role: "admin", seen_at: DAY },
+      },
+    ],
+  };
+  limits = {
+    ...{ short_audio: 15, longest_audio: 60, photo_mb: 2 },
+    ...{ files: 4, mcp_daily: 2000 },
+  };
   changes = [{ what: "created", detail: "", by: "Ada Admin", at: DAY }];
 
   constructor(private page: Page) {}
@@ -117,7 +138,10 @@ export class FakeApi {
   private reply(method: string, path: string, body: any): [number, unknown?] {
     const isDeep =
       method !== "GET" &&
-      (path === "/apps" || /logins|keys|billing\/(offer|coupons$)/.test(path));
+      (path === "/apps" ||
+        /logins|keys|visits$|people\/gestao\/41$|billing\/(offer|coupons$)/.test(
+          path
+        ));
     if (this.isOld && isDeep)
       return [403, { error: { code: "PASSWORD_AGAIN" } }];
     const project = { in_settings: false, keys: this.keys };
@@ -132,10 +156,17 @@ export class FakeApi {
           200,
           {
             services: this.services,
+            with_companies: ["gestao"],
             unavailable: this.unavailable,
             apps: ["gestao", ...this.extra].map((id) => ({
               id,
-              logins: id === "gestao" ? { ...project, ...this.logins } : null,
+              logins:
+                id === "gestao"
+                  ? {
+                      ...{ ...project, ...this.logins },
+                      allows_visits: this.allowsVisits,
+                    }
+                  : null,
               credits: this.unavailable.includes("credits")
                 ? null
                 : { ...project, owners: 1, used_today: 3 },
@@ -300,6 +331,90 @@ export class FakeApi {
         }
         this.credits += body.amount;
         return [204];
+    }
+    return this.replyOfPeople(method, path, body);
+  }
+
+  private replyOfPeople(
+    method: string,
+    path: string,
+    body: any
+  ): [number, unknown?] {
+    const { company, person } = this;
+    switch (`${method} ${path}`) {
+      case "POST /people/search":
+        return [
+          200,
+          person.name.toLowerCase().includes(body.search) ? [person] : [],
+        ];
+      case "GET /people/gestao/41":
+        return [
+          200,
+          {
+            ...person,
+            ...{ is_email_confirmed: true, language: "en", created_at: DAY },
+            ...{ has_password: true, providers: ["google"], is_online: true },
+            allows_visits: this.allowsVisits,
+            visits: [
+              {
+                ...{ by: "Ada Admin", reason: "Blank report" },
+                ...{ can_change: false, opened_at: DAY, ended_at: null },
+              },
+            ],
+            companies: [{ ...company, role: "admin" }],
+            is_missing_companies: false,
+          },
+        ];
+      case "PUT /people/gestao/41":
+        if (body.email === "taken@example.com") {
+          return [409, { error: { code: "EMAIL_IN_USE" } }];
+        }
+        this.person = { ...person, name: body.name, email: body.email };
+        return [204];
+      case "PUT /people/gestao/41/blocked":
+        this.person = { ...person, ...body };
+        return [204];
+      case "POST /people/gestao/41/visits":
+        return [201, { code: "c0de", url: "http://localhost:5173/" }];
+      case "PUT /apps/gestao/logins/visits":
+        this.allowsVisits = body.allows_visits;
+        return [204];
+      case "GET /apps/gestao/companies/totals":
+        return [
+          200,
+          {
+            ...{ companies: 38, people: 61, active_people: 44 },
+            ...{ services: 1204, services_by_ai: 812 },
+          },
+        ];
+      case "GET /apps/gestao/companies":
+        return [200, [company]];
+      case "GET /apps/gestao/companies/c-1":
+        return [200, company];
+      case "PUT /apps/gestao/companies/c-1":
+        this.company = { ...company, ...body };
+        return [204];
+      case "GET /apps/gestao/ai":
+        return [
+          200,
+          {
+            ...{ days: 30, reviewed: 100, untouched: 86 },
+            fields: [{ name: "Plate", read: 100, corrected: 12 }],
+            models: [
+              {
+                ...{ task: "capture", model: "a/model", calls: 100 },
+                ...{ failed: 0.01, fallback: 0, cost_usd: 0.41 },
+                ...{ cost_per_call: 0.0041, tokens_per_second: 90 },
+                ...{ p50_ms: 3400, p95_ms: 7000 },
+              },
+            ],
+          },
+        ];
+      case "GET /apps/gestao/limits":
+        return [200, this.limits];
+      case "PUT /apps/gestao/limits":
+        this.limits = body;
+        return [200, body];
     }
     return [404, { error: { code: "NOT_FOUND" } }];
   }

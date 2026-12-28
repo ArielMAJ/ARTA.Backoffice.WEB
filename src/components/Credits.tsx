@@ -4,11 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { useChangeRules, useCreditRules, useOwners } from "@/lib/data";
 import { dateAndTime } from "@/lib/dates";
+import { meterDraft, readMeter } from "@/lib/metered";
 import { number, readAmount } from "@/lib/numbers";
 import { useTheme } from "@/lib/theme";
 import type { CreditRules } from "@/lib/types";
 import { Amount, Amounts, amountOf, written } from "./Amounts";
 import { SkeletonList, aligned } from "./Marks";
+import { MeteredForm } from "./Metered";
+import { QualityPanel, UploadsPanel } from "./Quality";
 import { UsagePanel } from "./Usage";
 import {
   Button,
@@ -23,10 +26,19 @@ import {
   Text,
 } from "./ui";
 
-export function CreditsPart({ app }: { app: string }) {
+export function CreditsPart({
+  app,
+  hasOwnAi,
+}: {
+  app: string;
+  /** The app says how its AI is doing, and what can be sent to it */
+  hasOwnAi?: boolean;
+}) {
   return (
     <>
       <UsagePanel app={app} />
+      {hasOwnAi && <QualityPanel app={app} />}
+      {hasOwnAi && <UploadsPanel app={app} />}
       <OwnersPanel app={app} />
       <RulesPanel app={app} />
     </>
@@ -72,6 +84,9 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
       Object.entries(rules.prices).map(([name, price]) => [name, `${price}`])
     )
   );
+  const { metered } = rules;
+  const [meter, setMeter] = useState(() => metered && meterDraft(metered));
+  const read = meter && metered && readMeter(meter, metered.currency);
   const [action, setAction] = useState("");
   const save = useChangeRules(app);
   const texts = [
@@ -95,8 +110,10 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
     prices: Object.fromEntries(
       Object.entries(prices).map(([name, price]) => [name, amountOf(price)])
     ),
+    ...(read && { metered: read }),
   };
-  const isWrong = texts.some((text) => readAmount(text) === undefined);
+  const isWrong =
+    texts.some((text) => readAmount(text) === undefined) || (!!meter && !read);
   const isSame = JSON.stringify(sorted(next)) === JSON.stringify(sorted(rules));
   return (
     <View style={{ gap: 14 }}>
@@ -161,6 +178,13 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
           />
         ))}
       </Amounts>
+      {meter && metered && (
+        <MeteredForm
+          draft={meter}
+          currency={metered.currency}
+          onChange={setMeter}
+        />
+      )}
       <Row style={{ alignItems: "flex-end" }}>
         <View style={{ flex: 1, maxWidth: 260 }}>
           <Field
@@ -199,9 +223,10 @@ function RulesForm({ app, rules }: { app: string; rules: CreditRules }) {
 }
 
 /** In the same order, to compare them */
-const sorted = ({ prices, ...rules }: CreditRules) => [
+const sorted = ({ prices, metered, ...rules }: CreditRules) => [
   Object.entries(rules).sort(),
   Object.entries(prices).sort(),
+  Object.entries(metered ?? {}).sort(),
 ];
 
 function OwnersPanel({ app }: { app: string }) {

@@ -46,7 +46,7 @@ export default function AppsPage() {
   );
 }
 
-function List({ apps, unavailable }: Apps) {
+function List({ apps, unavailable, with_companies }: Apps) {
   const { t } = useTranslation();
   return (
     <>
@@ -59,13 +59,17 @@ function List({ apps, unavailable }: Apps) {
         <Empty message={t("apps.none")} />
       )}
       {apps.map((app) => (
-        <AppRow key={app.id} app={app} />
+        <AppRow
+          key={app.id}
+          app={app}
+          hasCompanies={with_companies?.includes(app.id)}
+        />
       ))}
     </>
   );
 }
 
-function AppRow({ app }: { app: App }) {
+function AppRow({ app, hasCompanies }: { app: App; hasCompanies?: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { logins, credits, flags } = app;
@@ -89,7 +93,7 @@ function AppRow({ app }: { app: App }) {
       accessibilityRole="link"
       onPress={() =>
         router.navigate(
-          `/apps/${app.id}/${logins ? "logins" : flags ? "features" : "credits"}` as Href
+          `/apps/${app.id}/${hasCompanies ? "companies" : logins ? "logins" : flags ? "features" : "credits"}` as Href
         )
       }
       style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}

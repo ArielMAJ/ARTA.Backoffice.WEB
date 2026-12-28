@@ -36,6 +36,7 @@ import {
   useTheme,
 } from "@/lib/theme";
 import { useWayBack } from "@/lib/way-back";
+import { Actions } from "./Actions";
 import {
   Morph,
   Reveal,
@@ -217,6 +218,11 @@ export function Row({
   );
 }
 
+/** The height that a small button shows */
+const SMALL = 34;
+const isTouched = (state: { pressed: boolean; hovered?: boolean }) =>
+  state.pressed || !!state.hovered;
+
 export function Button({
   label,
   icon,
@@ -226,6 +232,8 @@ export function Button({
   busy,
   iconOnly,
   roomy,
+  small,
+  tone,
   faces,
 }: {
   label: string;
@@ -238,35 +246,89 @@ export function Button({
   iconOnly?: boolean;
   /** For pages with a single thing to do */
   roomy?: boolean;
+  /** Of a group, in `Actions`. Only the main one is filled, and the others are words */
+  small?: boolean;
+  /** For what is there but isn't expected, such as giving up. Only in a small one */
+  tone?: "muted";
   /** Everything it can show, when it answers in its own place. `label` is the one now */
   faces?: { label: string; icon: IconName }[];
 }) {
   const theme = useTheme();
   const height = useControlHeight();
   const inactive = disabled || busy;
-  const color =
-    kind === "main"
-      ? theme.onAccent
-      : kind === "danger"
-        ? theme.danger
+  const isFilled = kind === "main" || (!!small && kind === "danger");
+  const color = isFilled
+    ? small && kind === "main"
+      ? theme.onAction
+      : theme.onAccent
+    : kind === "danger"
+      ? theme.danger
+      : tone === "muted"
+        ? theme.muted
         : theme.ink;
   const name = (shown: string) => (
     <Text
-      kind="strong"
+      kind={small && !isFilled ? "body" : "strong"}
       style={[{ color }, roomy && { fontSize: 16, lineHeight: 22 }]}
       numberOfLines={1}
     >
       {shown}
     </Text>
   );
+  const said = {
+    accessibilityRole: "button" as const,
+    accessibilityLabel: label,
+    "aria-disabled": inactive,
+    "aria-busy": busy,
+    disabled: inactive,
+    onPress,
+  };
+  if (small) {
+    return (
+      <Pressable
+        {...said}
+        style={{
+          maxWidth: "100%",
+          // All of what a finger needs, without taking more of the page than it shows
+          paddingVertical: (height - SMALL) / 2,
+          marginVertical: (SMALL - height) / 2,
+          opacity: inactive ? 0.5 : 1,
+        }}
+      >
+        {(state) => (
+          <View
+            style={{
+              minHeight: SMALL,
+              paddingHorizontal: isFilled ? 16 : 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              borderRadius: SMALL / 2,
+              backgroundColor: isFilled
+                ? kind === "danger"
+                  ? theme.danger
+                  : theme.action
+                : isTouched(state)
+                  ? theme.sunken
+                  : "transparent",
+              opacity: isFilled && state.pressed ? 0.8 : 1,
+            }}
+          >
+            {busy ? (
+              <ActivityIndicator size="small" color={color} />
+            ) : (
+              icon && <Icon name={icon} color={color} />
+            )}
+            <Swap text={label}>{name}</Swap>
+          </View>
+        )}
+      </Pressable>
+    );
+  }
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      aria-disabled={inactive}
-      aria-busy={busy}
-      disabled={inactive}
-      onPress={onPress}
+      {...said}
       style={({ pressed }) => ({
         minHeight: roomy ? 50 : height,
         minWidth: height,
@@ -613,18 +675,22 @@ export function Choice<T extends string | number>({
 export function Chip({
   label,
   on,
+  isRadio,
   onPress,
 }: {
   label: string;
   on: boolean;
+  /** One of a `radiogroup`, where only one can be chosen */
+  isRadio?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
   const height = useControlHeight();
   return (
     <Pressable
-      accessibilityRole="button"
-      aria-pressed={on}
+      {...(isRadio
+        ? { role: "radio" as const, "aria-checked": on }
+        : { role: "button" as const, "aria-pressed": on })}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: height,
@@ -1003,15 +1069,12 @@ export function ConfirmSheet({
       open={open}
       onClose={onClose}
       footer={
-        <Row style={{ justifyContent: "flex-end" }}>
-          <Button label={t("common.keepIt")} onPress={onClose} />
-          <Button
-            kind="danger"
-            label={action}
-            busy={busy}
-            onPress={onConfirm}
-          />
-        </Row>
+        <Actions
+          main={{ kind: "danger", label: action, busy, onPress: onConfirm }}
+          others={[
+            { label: t("common.keepIt"), tone: "muted", onPress: onClose },
+          ]}
+        />
       }
     >
       <Text>{message}</Text>

@@ -31,5 +31,11 @@
   "ALREADY_OVER": "Indique una fecha futura.",
   "NO_PLANS": "Registre los planes antes de activar las ventas.",
   "ONE_FREE_PLAN": "Se necesita exactamente un plan sin precio.",
-  "REPEATED_ID": "Hay dos elementos con el mismo ID."
+  "REPEATED_ID": "Hay dos elementos con el mismo ID.",
+  "WRONG_PERSON_NAME": "Indique un nombre de hasta 255 caracteres.",
+  "WRONG_EMAIL": "Indique un correo electrónico válido.",
+  "EMAIL_IN_USE": "Otra cuenta de esta aplicación ya usa este correo.",
+  "NO_LINK": "Esta aplicación no envía correos, o la cuenta no puede ingresar.",
+  "VISITS_OFF": "La apertura como usuario está desactivada en esta aplicación.",
+  "BLOCKED": "Esta cuenta no puede ingresar a la aplicación."
 }

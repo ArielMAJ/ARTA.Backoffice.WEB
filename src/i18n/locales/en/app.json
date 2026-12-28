@@ -17,7 +17,9 @@
     "tryAgain": "Try again",
     "whatIsThis": "Help: {{title}}",
     "noLimit": "No limit",
-    "byDefault": "Default"
+    "byDefault": "Default",
+    "yes": "Yes",
+    "no": "No"
   },
   "features": {
     "change": "Edit {{name}}",
@@ -101,10 +103,12 @@
   },
   "parts": {
     "features": "Features",
-    "credits": "Credits",
+    "credits": "AI and credits",
     "keys": "Keys",
     "logins": "Access",
-    "plans": "Plans"
+    "plans": "Plans",
+    "companies": "Companies",
+    "creditsOnly": "Credits"
   },
   "apps": {
     "title": "Apps",
@@ -273,7 +277,14 @@
       "off": "Access suspended",
       "key_added": "Key created",
       "key_removed": "Key revoked",
-      "access": "Access permissions updated"
+      "access": "Access permissions updated",
+      "account_changed": "Account updated",
+      "account_blocked": "Account blocked",
+      "account_unblocked": "Account unblocked",
+      "account_left": "Account logged out",
+      "password_sent": "New password link sent",
+      "visits_on": "Opening as a user turned on",
+      "visits_off": "Opening as a user turned off"
     },
     "stop": "Suspend access",
     "stopText": "Prevents all logins to the app. Accounts and settings are preserved.",
@@ -460,5 +471,146 @@
       "late": "Payment pending",
       "ended": "Ended"
     }
+  },
+  "people": {
+    "title": "Users",
+    "one": "User",
+    "text": "Accounts of all apps.",
+    "search": "Search users",
+    "searchHint": "Name, email or ID",
+    "all": "All",
+    "blocked": "Blocked",
+    "none": "No users found",
+    "noneText": "Check the name or email, or search in all apps.",
+    "edit": "Edit",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blockNamed": "Block {{name}}?",
+    "blockText": "This user will be logged out and cannot log in to {{app}} until unblocked. No data is deleted.",
+    "name": "Name",
+    "email": "Email",
+    "emailHint": "The user will be logged out and must use the new email to log in.",
+    "isConfirmed": "Confirmed email",
+    "account": "Account",
+    "enters": "Logs in with",
+    "password": "Password",
+    "online": "Online now",
+    "since": "Created on",
+    "language": "Language",
+    "sendPassword": "Send new password link",
+    "end": "Log out",
+    "sent": "Link sent to {{email}}.",
+    "noCompanies": "No companies.",
+    "missing": "The companies could not be loaded."
+  },
+  "visits": {
+    "as": "Open as {{name}}",
+    "title": "Open as {{name}}",
+    "text": "The app opens in a new tab, exactly as this user sees it. Their own access is not interrupted.",
+    "permission": "Permission",
+    "see": "View only",
+    "change": "View and change",
+    "seeText": "Nothing can be created, changed or deleted.",
+    "changeText": "Changes appear in the company's history as made by support on behalf of {{name}}. Password, team, payments and integrations remain unavailable.",
+    "reason": "Reason",
+    "reasonHint": "E.g.: ticket about the report",
+    "ends_one": "Ends after {{count}} minute. The access is recorded, and the company sees it in its history.",
+    "ends_other": "Ends after {{count}} minutes. The access is recorded, and the company sees it in its history.",
+    "open": "Open {{app}}",
+    "noTab": "The browser blocked the new tab. Allow pop-ups for this site and try again.",
+    "list": "Access on behalf of the user",
+    "listTip": "Each time someone opened the app as this user, and why.",
+    "none": "No access recorded.",
+    "now": "in progress",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "allow": "Allow opening as a user",
+    "allowTip": "Backoffice administrators can open this app as one of its users, always with a reason and for up to 30 minutes. Turning it off ends any access in progress."
+  },
+  "companies": {
+    "title": "Companies",
+    "one": "Company",
+    "totals": {
+      "companies": "Companies",
+      "people": "Users",
+      "active_people": "Active in 30 days",
+      "services": "Services",
+      "services_by_ai": "Recorded with AI"
+    },
+    "search": "Search by name or tax ID",
+    "none": "No companies found.",
+    "people_one": "{{count}} user",
+    "people_other": "{{count}} users",
+    "aiCost": "AI in 30 days: {{cost}}",
+    "suspended": "Suspended",
+    "plan": "Plan",
+    "noPlan": "No plan",
+    "month": "Services this month",
+    "ai": "AI in 30 days",
+    "roles": {
+      "admin": "Administrator",
+      "manager": "Full access",
+      "staff": "Restricted access"
+    },
+    "member": "{{role}} · Last access on {{date}}",
+    "planAndCredits": "Plan and credits",
+    "ownRules": "Credits and statement",
+    "ownRulesText": "Adjust credits and limits of this company only",
+    "suspendOne": "Suspend company",
+    "suspendNamed": "Suspend {{name}}?",
+    "suspendText": "Users can no longer open the company. No data is deleted.",
+    "goBack": "Company suspended",
+    "goBackText": "Users cannot open the company until access is restored."
+  },
+  "quality": {
+    "title": "AI quality",
+    "tip": "Average of all companies in the last 30 days.",
+    "none": "No usage recorded.",
+    "untouched": "Without corrections",
+    "time": "Response time",
+    "failed": "Failures",
+    "costEach": "Cost per request",
+    "corrected": "Most corrected fields",
+    "timesOf": "{{times}} of {{read}}",
+    "byModel": "By model",
+    "models_one": "{{count}} model in use",
+    "models_other": "{{count}} models in use",
+    "tasks": {
+      "capture": "Reading",
+      "assistant": "Assistant"
+    },
+    "metrics": {
+      "calls": "Requests",
+      "cost": "Cost",
+      "costEach": "Cost per request",
+      "half": "Time, median",
+      "slow": "Time, 95%",
+      "speed": "Tokens per second",
+      "failed": "Failures",
+      "fallback": "Fallback model"
+    }
+  },
+  "uploads": {
+    "title": "Upload limits",
+    "tip": "They apply to every company. Audio beyond the maximum length is cut. Changes take effect within 15 seconds.",
+    "short_audio": "Short audio, up to (seconds)",
+    "longest_audio": "Maximum audio length (seconds)",
+    "photo_mb": "Maximum photo size (MB)",
+    "files": "Files per upload",
+    "mcp_daily": "Integration calls per day, per company",
+    "between": "Enter a value from {{least}} to {{most}}.",
+    "shortIsLonger": "It must not be greater than the maximum length.",
+    "save": "Save upload limits"
+  },
+  "metered": {
+    "title": "Charge by consumption",
+    "tip": "Price charged: minimum + model cost × dollar rate × multiplier, rounded up. Each credit is one cent. The app's users do not see these numbers.",
+    "rate": "Dollar rate",
+    "times": "Cost multiplier",
+    "minimum": "Minimum per use",
+    "step": "Round up to multiples of",
+    "most": "Maximum per use",
+    "example": "A use that costs {{cost}} is charged {{price}}.",
+    "wrong": "Check the values of the charge by consumption."
   }
 }

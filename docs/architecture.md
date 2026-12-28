@@ -79,4 +79,6 @@ sequenceDiagram
 | API | `PUBLIC_URL` | the site, with `/api` |
 | API | `CLIENT_ADDRESS_HEADER` | `x-backoffice-visitor`, only when nobody else can reach the API |
 
+In the API, Deployment Protection is in "All Deployments", and its Trusted Sources have `arta-backoffice-web`, from production to production. If the protection is ever turned off, `CLIENT_ADDRESS_HEADER` goes back to empty first, or anyone could write the address that the limits count.
+
 In ARTA.SSO, the login of the backoffice comes back to `/api/login/arta` of the site. Without Vercel, such as in Docker, the site talks straight to the API.

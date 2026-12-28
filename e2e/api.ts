@@ -244,6 +244,15 @@ export class FakeApi {
             ended: 0,
           },
         ];
+      case "GET /apps/gestao/billing/trials":
+        return [
+          200,
+          {
+            refused: { card: 3, email: 1 },
+            alike: [{ owners: ["c1", "c2"], began_at: [DAY, DAY] }],
+            names: { c1: "Guincho Boa Viagem" },
+          },
+        ];
       case "GET /apps/gestao/billing/subscribers":
         return [
           200,

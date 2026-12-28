@@ -358,6 +358,8 @@
     "summary": "Resumen",
     "monthly": "Ingreso mensual de los planes",
     "received": "Recibido en 30 días",
+    "monthlyUsd": "Ingresos mensuales en US$",
+    "receivedUsd": "Recibido en 30 días en US$",
     "trials": "En prueba",
     "late": "Pago pendiente",
     "ended": "Terminados en 30 días",
@@ -394,7 +396,9 @@
     "cells": {
       "name": "Nombre",
       "month": "Precio mensual (R$)",
+      "month_usd": "Precio mensual (US$)",
       "six": "Precio semestral (R$)",
+      "six_usd": "Precio semestral (US$)",
       "week": "IA por semana (x base)",
       "session": "IA por sesión (x base)",
       "referral": "Descuento por recomendación (%)"
@@ -421,6 +425,7 @@
     "rules": "Reglas generales",
     "packs": "Paquetes de créditos",
     "packPrice": "Precio (R$)",
+    "packDollars": "Precio (US$)",
     "packCredits": "Créditos",
     "addPack": "Agregar paquete",
     "removePack": "Quitar paquete {{number}}",
@@ -428,7 +433,8 @@
     "problems": {
       "fields": "Corrija los campos marcados.",
       "oneFree": "Se necesita exactamente un plan sin precio, para quien no se suscribe.",
-      "noPlans": "Registre los planes antes de activar las ventas."
+      "noPlans": "Registre los planes antes de activar las ventas.",
+      "dollars": "Complete el precio en US$ de todos los planes y paquetes, o deje todos en blanco."
     },
     "discard": "Descartar cambios",
     "unsaved": "Hay cambios sin guardar.",
@@ -470,6 +476,22 @@
       "active": "Activo",
       "late": "Pago pendiente",
       "ended": "Terminado"
+    },
+    "trial": {
+      "title": "Pruebas gratuitas",
+      "tip": "Cada persona tiene una sola prueba. Quien ya tuvo una puede suscribirse sin el período de prueba.",
+      "refused": "Rechazadas en 30 días, por lo que ya se conocía.",
+      "reasons": {
+        "email": "Mismo correo",
+        "document": "Misma identificación fiscal",
+        "card": "Misma tarjeta",
+        "browser": "Mismo navegador",
+        "person": "Misma cuenta"
+      },
+      "alike": "Cuentas similares",
+      "alikeText": "No se bloquearon: tienen el mismo tipo de dispositivo y la misma red. Pueden ser de la misma persona o de personas en el mismo lugar.",
+      "none": "Ninguna cuenta similar.",
+      "days": "Pruebas en {{days}}"
     }
   },
   "people": {

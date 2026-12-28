@@ -363,6 +363,8 @@
     "summary": "Resumo",
     "monthly": "Receita mensal dos planos",
     "received": "Recebido em 30 dias",
+    "monthlyUsd": "Receita mensal em US$",
+    "receivedUsd": "Recebido em 30 dias em US$",
     "trials": "Em teste",
     "late": "Pagamento pendente",
     "ended": "Encerrados em 30 dias",
@@ -399,7 +401,9 @@
     "cells": {
       "name": "Nome",
       "month": "Preço mensal (R$)",
+      "month_usd": "Preço mensal (US$)",
       "six": "Preço semestral (R$)",
+      "six_usd": "Preço semestral (US$)",
       "week": "IA por semana (x base)",
       "session": "IA por sessão (x base)",
       "referral": "Desconto por indicação (%)"
@@ -426,6 +430,7 @@
     "rules": "Regras gerais",
     "packs": "Pacotes de créditos",
     "packPrice": "Preço (R$)",
+    "packDollars": "Preço (US$)",
     "packCredits": "Créditos",
     "addPack": "Adicionar pacote",
     "removePack": "Remover pacote {{number}}",
@@ -433,7 +438,8 @@
     "problems": {
       "fields": "Corrija os campos marcados.",
       "oneFree": "É necessário exatamente um plano sem preço, para quem não assina.",
-      "noPlans": "Cadastre os planos antes de ligar as vendas."
+      "noPlans": "Cadastre os planos antes de ligar as vendas.",
+      "dollars": "Preencha o preço em US$ de todos os planos e pacotes, ou deixe todos em branco."
     },
     "discard": "Descartar alterações",
     "unsaved": "Há alterações não salvas.",
@@ -475,6 +481,22 @@
       "active": "Ativo",
       "late": "Pagamento pendente",
       "ended": "Encerrado"
+    },
+    "trial": {
+      "title": "Testes gratuitos",
+      "tip": "Cada pessoa tem um só teste. Quem já teve um pode assinar sem o período de teste.",
+      "refused": "Recusados em 30 dias, pelo que já era conhecido.",
+      "reasons": {
+        "email": "Mesmo e-mail",
+        "document": "Mesmo documento",
+        "card": "Mesmo cartão",
+        "browser": "Mesmo navegador",
+        "person": "Mesma conta"
+      },
+      "alike": "Contas parecidas",
+      "alikeText": "Não foram bloqueadas: têm o mesmo tipo de aparelho e a mesma rede. Podem ser da mesma pessoa ou de pessoas no mesmo local.",
+      "none": "Nenhuma conta parecida.",
+      "days": "Testes em {{days}}"
     }
   },
   "people": {

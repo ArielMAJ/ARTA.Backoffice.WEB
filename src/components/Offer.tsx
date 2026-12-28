@@ -11,6 +11,7 @@ import {
   isCellWrong,
   isGeneralWrong,
   isPackWrong,
+  isPrice,
   limitOf,
   problemOf,
   toDraft,
@@ -56,7 +57,9 @@ const MODES = ["on", "subscribers", "off"] as const;
 const KNOWN_CELLS = [
   "name",
   "month",
+  "month_usd",
   "six",
+  "six_usd",
   "week",
   "session",
   "referral",
@@ -286,9 +289,7 @@ function Table({
                   name={`${nameOf(cell)}: ${plan.cells.name || plan.id}`}
                   keyboardType={cell === "name" ? "default" : "decimal-pad"}
                   value={plan.cells[cell] ?? ""}
-                  placeholder={
-                    cell === "month" || cell === "six" ? "0" : undefined
-                  }
+                  placeholder={isPrice(cell) ? "0" : undefined}
                   error={
                     isCellWrong(cell, plan.cells[cell] ?? "")
                       ? t("plans.wrong")
@@ -425,6 +426,15 @@ function Packs({
                 value={pack.price}
                 error={wrong.price ? t("plans.wrong") : undefined}
                 onChangeText={(price) => write(pack.id, { price })}
+              />
+            </View>
+            <View style={{ flex: 1, maxWidth: 200 }}>
+              <Field
+                label={t("plans.packDollars")}
+                keyboardType="decimal-pad"
+                value={pack.dollars}
+                error={wrong.dollars ? t("plans.wrong") : undefined}
+                onChangeText={(dollars) => write(pack.id, { dollars })}
               />
             </View>
             <View style={{ flex: 1, maxWidth: 200 }}>

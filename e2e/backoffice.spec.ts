@@ -722,3 +722,27 @@ test("changes what can be sent to the AI, and its price", async ({
       ...{ minimum: 1, step: 5, most: 200 },
     });
 });
+
+test("who had more than one trial, and prices in dollars", async ({
+  page,
+  api,
+  isMobile,
+}) => {
+  await page.goto("/apps/gestao/plans");
+  await expect(page.getByText("Similar accounts")).toBeVisible();
+  // The name when the app says it, and the id when it doesn't
+  await expect(page.getByText("Guincho Boa Viagem · c2")).toBeVisible();
+  await seePlan(page, "Team", isMobile);
+  await page.getByLabel("Monthly price (US$): Team").fill("49");
+  // Without all of them, everyone would go on paying in reais
+  await expect(
+    page.getByText(/^Enter the price in US\$ of every plan/)
+  ).toBeVisible();
+  await expect(button(page, "Save")).toBeDisabled();
+  await page.getByLabel("Six-month price (US$): Team").fill("245");
+  await button(page, "Save").click();
+  await expect(page.getByText("There are unsaved changes.")).toHaveCount(0);
+  expect(api.offer.plans[1]).toMatchObject({
+    prices_usd: { 1: 4900, 6: 24500 },
+  });
+});

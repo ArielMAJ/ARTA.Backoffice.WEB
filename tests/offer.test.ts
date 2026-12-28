@@ -9,6 +9,7 @@ import {
   withLimit,
   withPack,
   withPlan,
+  price,
 } from "../src/lib/offer";
 import type { Offer } from "../src/lib/types";
 
@@ -21,6 +22,7 @@ const OFFER: Offer = {
       id: "free",
       name: "Grátis",
       prices: {},
+      prices_usd: {},
       week: 0.15,
       session: 0.15,
       limits: { people: 1, records: 30 },
@@ -31,6 +33,7 @@ const OFFER: Offer = {
       id: "team",
       name: "Equipe",
       prices: { "1": 14900, "6": 74550 },
+      prices_usd: { "1": 4900, "6": 24500 },
       week: 4,
       session: 1,
       limits: { people: 3, records: 2000 },
@@ -38,7 +41,7 @@ const OFFER: Offer = {
       is_highlighted: true,
     },
   ],
-  packs: [{ id: "small", price: 2000, credits: 2000 }],
+  packs: [{ id: "small", price: 2000, price_usd: 700, credits: 2000 }],
   week_credits: 1500,
   trial_days: 7,
   invited_trial_days: 14,
@@ -144,4 +147,24 @@ it("reads a coupon", () => {
       ...{ endsAt: "2027-02-31", isFirstOnly: true },
     }).wrong
   ).toEqual(["code", "percent", "payments", "mostUses", "endsAt"]);
+});
+
+it("takes the prices in dollars only when all of them are there", () => {
+  const whole = toDraft(OFFER);
+  expect(whole.plans[1].cells.month_usd).toBe("49");
+  expect(whole.packs[0].dollars).toBe("7");
+  expect(problemOf(write(whole, 1, "month_usd", ""))).toBe("dollars");
+  const packs = [{ ...whole.packs[0], dollars: "" }];
+  expect(problemOf({ ...whole, packs })).toBe("dollars");
+  // Without any of them everyone pays in reais, as before
+  const none = write(write(whole, 1, "month_usd", ""), 1, "six_usd", "");
+  expect(problemOf({ ...none, packs })).toBeNull();
+  const sent = fromDraft({ ...none, packs }, OFFER);
+  expect(sent.plans[1].prices_usd).toEqual({});
+  expect(sent.packs[0].price_usd).toBeNull();
+});
+
+it("says which dollar it is", () => {
+  expect(price(4900, "USD").replace(/\s/g, " ")).toBe("US$ 49");
+  expect(price(4900).replace(/\s/g, " ")).toBe("R$ 49");
 });

@@ -358,6 +358,8 @@
     "summary": "Summary",
     "monthly": "Monthly revenue of the plans",
     "received": "Received in 30 days",
+    "monthlyUsd": "Monthly revenue in US$",
+    "receivedUsd": "Received in 30 days in US$",
     "trials": "In trial",
     "late": "Payment pending",
     "ended": "Ended in 30 days",
@@ -394,7 +396,9 @@
     "cells": {
       "name": "Name",
       "month": "Monthly price (R$)",
+      "month_usd": "Monthly price (US$)",
       "six": "Six-month price (R$)",
+      "six_usd": "Six-month price (US$)",
       "week": "AI per week (x base)",
       "session": "AI per session (x base)",
       "referral": "Referral discount (%)"
@@ -421,6 +425,7 @@
     "rules": "General rules",
     "packs": "Credit packs",
     "packPrice": "Price (R$)",
+    "packDollars": "Price (US$)",
     "packCredits": "Credits",
     "addPack": "Add pack",
     "removePack": "Remove pack {{number}}",
@@ -428,7 +433,8 @@
     "problems": {
       "fields": "Correct the marked fields.",
       "oneFree": "Exactly one plan without a price is required, for accounts that do not subscribe.",
-      "noPlans": "Register the plans before turning sales on."
+      "noPlans": "Register the plans before turning sales on.",
+      "dollars": "Enter the price in US$ of every plan and pack, or leave all of them empty."
     },
     "discard": "Discard changes",
     "unsaved": "There are unsaved changes.",
@@ -470,6 +476,22 @@
       "active": "Active",
       "late": "Payment pending",
       "ended": "Ended"
+    },
+    "trial": {
+      "title": "Free trials",
+      "tip": "Each person has a single trial. Whoever already had one can subscribe without the trial period.",
+      "refused": "Refused in 30 days, by what was already known.",
+      "reasons": {
+        "email": "Same email",
+        "document": "Same tax ID",
+        "card": "Same card",
+        "browser": "Same browser",
+        "person": "Same account"
+      },
+      "alike": "Similar accounts",
+      "alikeText": "Not blocked: they have the same type of device and the same network. They may belong to one person or to people in the same place.",
+      "none": "No similar accounts.",
+      "days": "Trials on {{days}}"
     }
   },
   "people": {

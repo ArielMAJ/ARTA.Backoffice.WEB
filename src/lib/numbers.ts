@@ -11,6 +11,10 @@ export const cost = (value: number): string =>
 export const number = (value: number): string =>
   value.toLocaleString(i18n.language);
 
+/** 12.345.678/0001-90. The first twelve can also be letters */
+export const showCnpj = (cnpj: string): string =>
+  cnpj.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, "$1.$2.$3/$4-$5");
+
 /** An empty field is for "the usual one", or for no limit. Undefined when it is wrong */
 export function readAmount(text: string): number | null | undefined {
   const written = text.trim();

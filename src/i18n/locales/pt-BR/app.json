@@ -17,7 +17,9 @@
     "tryAgain": "Tentar novamente",
     "whatIsThis": "Ajuda: {{title}}",
     "noLimit": "Sem limite",
-    "byDefault": "Padrão"
+    "byDefault": "Padrão",
+    "yes": "Sim",
+    "no": "Não"
   },
   "features": {
     "change": "Editar {{name}}",
@@ -101,10 +103,12 @@
   },
   "parts": {
     "features": "Recursos",
-    "credits": "Créditos",
+    "credits": "IA e créditos",
     "keys": "Chaves",
     "logins": "Acesso",
-    "plans": "Planos"
+    "plans": "Planos",
+    "companies": "Empresas",
+    "creditsOnly": "Créditos"
   },
   "apps": {
     "title": "Aplicativos",
@@ -278,7 +282,14 @@
       "off": "Acesso suspenso",
       "key_added": "Chave criada",
       "key_removed": "Chave revogada",
-      "access": "Permissões de acesso atualizadas"
+      "access": "Permissões de acesso atualizadas",
+      "account_changed": "Conta atualizada",
+      "account_blocked": "Conta bloqueada",
+      "account_unblocked": "Conta desbloqueada",
+      "account_left": "Acesso da conta encerrado",
+      "password_sent": "Link de nova senha enviado",
+      "visits_on": "Abertura como usuário ativada",
+      "visits_off": "Abertura como usuário desativada"
     },
     "stop": "Suspender acesso",
     "stopText": "Impede qualquer acesso ao aplicativo. Contas e configurações são mantidas.",
@@ -465,5 +476,146 @@
       "late": "Pagamento pendente",
       "ended": "Encerrado"
     }
+  },
+  "people": {
+    "title": "Usuários",
+    "one": "Usuário",
+    "text": "Contas de todos os aplicativos.",
+    "search": "Buscar usuários",
+    "searchHint": "Nome, e-mail ou ID",
+    "all": "Todos",
+    "blocked": "Bloqueado",
+    "none": "Nenhum usuário encontrado",
+    "noneText": "Verifique o nome ou o e-mail, ou busque em todos os aplicativos.",
+    "edit": "Editar",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blockNamed": "Bloquear {{name}}?",
+    "blockText": "O usuário sai de {{app}} e não pode entrar até ser desbloqueado. Nenhum dado é excluído.",
+    "name": "Nome",
+    "email": "E-mail",
+    "emailHint": "O usuário sai de todos os dispositivos e passa a entrar com o novo e-mail.",
+    "isConfirmed": "E-mail confirmado",
+    "account": "Conta",
+    "enters": "Entra com",
+    "password": "Senha",
+    "online": "Online agora",
+    "since": "Criada em",
+    "language": "Idioma",
+    "sendPassword": "Enviar link de nova senha",
+    "end": "Encerrar acesso",
+    "sent": "Link enviado para {{email}}.",
+    "noCompanies": "Nenhuma empresa.",
+    "missing": "Não foi possível carregar as empresas."
+  },
+  "visits": {
+    "as": "Abrir como {{name}}",
+    "title": "Abrir como {{name}}",
+    "text": "O aplicativo abre em uma nova aba, como este usuário o vê. O acesso dele não é interrompido.",
+    "permission": "Permissão",
+    "see": "Somente ver",
+    "change": "Ver e alterar",
+    "seeText": "Nada pode ser criado, alterado ou excluído.",
+    "changeText": "As alterações constam no histórico da empresa como feitas pelo suporte em nome de {{name}}. Senha, equipe, pagamentos e integrações continuam indisponíveis.",
+    "reason": "Motivo",
+    "reasonHint": "Ex.: chamado sobre o relatório",
+    "ends_one": "Termina após {{count}} minuto. O acesso fica registrado e consta no histórico da empresa.",
+    "ends_other": "Termina após {{count}} minutos. O acesso fica registrado e consta no histórico da empresa.",
+    "open": "Abrir {{app}}",
+    "noTab": "O navegador bloqueou a nova aba. Permita pop-ups neste site e tente novamente.",
+    "list": "Acessos em nome do usuário",
+    "listTip": "Cada vez que alguém abriu o aplicativo como este usuário, e o motivo.",
+    "none": "Nenhum acesso registrado.",
+    "now": "em andamento",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "allow": "Permitir abrir como usuário",
+    "allowTip": "Administradores do backoffice podem abrir este aplicativo como um de seus usuários, sempre com um motivo e por até 30 minutos. Ao desativar, os acessos em andamento são encerrados."
+  },
+  "companies": {
+    "title": "Empresas",
+    "one": "Empresa",
+    "totals": {
+      "companies": "Empresas",
+      "people": "Usuários",
+      "active_people": "Ativos em 30 dias",
+      "services": "Serviços",
+      "services_by_ai": "Registrados com IA"
+    },
+    "search": "Buscar por nome ou CNPJ",
+    "none": "Nenhuma empresa encontrada.",
+    "people_one": "{{count}} usuário",
+    "people_other": "{{count}} usuários",
+    "aiCost": "IA em 30 dias: {{cost}}",
+    "suspended": "Suspensa",
+    "plan": "Plano",
+    "noPlan": "Sem plano",
+    "month": "Serviços no mês",
+    "ai": "IA em 30 dias",
+    "roles": {
+      "admin": "Administrador",
+      "manager": "Acesso total",
+      "staff": "Acesso restrito"
+    },
+    "member": "{{role}} · Último acesso em {{date}}",
+    "planAndCredits": "Plano e créditos",
+    "ownRules": "Créditos e extrato",
+    "ownRulesText": "Ajustar créditos e limites somente desta empresa",
+    "suspendOne": "Suspender empresa",
+    "suspendNamed": "Suspender {{name}}?",
+    "suspendText": "Os usuários deixam de abrir a empresa. Nenhum dado é excluído.",
+    "goBack": "Empresa suspensa",
+    "goBackText": "Os usuários não abrem a empresa até a reativação."
+  },
+  "quality": {
+    "title": "Qualidade da IA",
+    "tip": "Média de todas as empresas nos últimos 30 dias.",
+    "none": "Nenhum uso registrado.",
+    "untouched": "Sem correções",
+    "time": "Tempo de resposta",
+    "failed": "Falhas",
+    "costEach": "Custo por solicitação",
+    "corrected": "Campos mais corrigidos",
+    "timesOf": "{{times}} de {{read}}",
+    "byModel": "Por modelo",
+    "models_one": "{{count}} modelo em uso",
+    "models_other": "{{count}} modelos em uso",
+    "tasks": {
+      "capture": "Leitura",
+      "assistant": "Assistente"
+    },
+    "metrics": {
+      "calls": "Solicitações",
+      "cost": "Custo",
+      "costEach": "Custo por solicitação",
+      "half": "Tempo, mediana",
+      "slow": "Tempo, 95%",
+      "speed": "Tokens por segundo",
+      "failed": "Falhas",
+      "fallback": "Modelo reserva"
+    }
+  },
+  "uploads": {
+    "title": "Limites de envio",
+    "tip": "Valem para todas as empresas. O áudio que passar da duração máxima é cortado. As alterações têm efeito em até 15 segundos.",
+    "short_audio": "Áudio curto, até (segundos)",
+    "longest_audio": "Duração máxima do áudio (segundos)",
+    "photo_mb": "Tamanho máximo da foto (MB)",
+    "files": "Arquivos por envio",
+    "mcp_daily": "Consultas de integrações por dia, por empresa",
+    "between": "Informe um valor de {{least}} a {{most}}.",
+    "shortIsLonger": "Deve ser menor ou igual à duração máxima.",
+    "save": "Salvar limites de envio"
+  },
+  "metered": {
+    "title": "Cobrança pelo consumo",
+    "tip": "Valor cobrado: mínimo + custo do modelo × cotação do dólar × multiplicador, arredondado para cima. Cada crédito vale um centavo. Os usuários do aplicativo não veem estes números.",
+    "rate": "Cotação do dólar",
+    "times": "Multiplicador do custo",
+    "minimum": "Mínimo por uso",
+    "step": "Arredondar para múltiplos de",
+    "most": "Máximo por uso",
+    "example": "Um uso que custa {{cost}} é cobrado por {{price}}.",
+    "wrong": "Verifique os valores da cobrança pelo consumo."
   }
 }

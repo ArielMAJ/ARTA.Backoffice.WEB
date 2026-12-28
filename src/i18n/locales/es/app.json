@@ -17,7 +17,9 @@
     "tryAgain": "Intentar de nuevo",
     "whatIsThis": "Ayuda: {{title}}",
     "noLimit": "Sin límite",
-    "byDefault": "Predeterminado"
+    "byDefault": "Predeterminado",
+    "yes": "Sí",
+    "no": "No"
   },
   "features": {
     "change": "Editar {{name}}",
@@ -101,10 +103,12 @@
   },
   "parts": {
     "features": "Funciones",
-    "credits": "Créditos",
+    "credits": "IA y créditos",
     "keys": "Claves",
     "logins": "Acceso",
-    "plans": "Planes"
+    "plans": "Planes",
+    "companies": "Empresas",
+    "creditsOnly": "Créditos"
   },
   "apps": {
     "title": "Aplicaciones",
@@ -273,7 +277,14 @@
       "off": "Acceso suspendido",
       "key_added": "Clave creada",
       "key_removed": "Clave revocada",
-      "access": "Permisos de acceso actualizados"
+      "access": "Permisos de acceso actualizados",
+      "account_changed": "Cuenta actualizada",
+      "account_blocked": "Cuenta bloqueada",
+      "account_unblocked": "Cuenta desbloqueada",
+      "account_left": "Acceso de la cuenta finalizado",
+      "password_sent": "Enlace de nueva contraseña enviado",
+      "visits_on": "Apertura como usuario activada",
+      "visits_off": "Apertura como usuario desactivada"
     },
     "stop": "Suspender acceso",
     "stopText": "Impide todo acceso a la aplicación. Las cuentas y la configuración se conservan.",
@@ -460,5 +471,146 @@
       "late": "Pago pendiente",
       "ended": "Terminado"
     }
+  },
+  "people": {
+    "title": "Usuarios",
+    "one": "Usuario",
+    "text": "Cuentas de todas las aplicaciones.",
+    "search": "Buscar usuarios",
+    "searchHint": "Nombre, correo o ID",
+    "all": "Todos",
+    "blocked": "Bloqueado",
+    "none": "Ningún usuario encontrado",
+    "noneText": "Verifique el nombre o el correo, o busque en todas las aplicaciones.",
+    "edit": "Editar",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blockNamed": "¿Bloquear a {{name}}?",
+    "blockText": "El usuario sale de {{app}} y no puede ingresar hasta ser desbloqueado. No se elimina ningún dato.",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "emailHint": "El usuario sale de todos los dispositivos y pasa a ingresar con el nuevo correo.",
+    "isConfirmed": "Correo confirmado",
+    "account": "Cuenta",
+    "enters": "Ingresa con",
+    "password": "Contraseña",
+    "online": "En línea ahora",
+    "since": "Creada el",
+    "language": "Idioma",
+    "sendPassword": "Enviar enlace de nueva contraseña",
+    "end": "Finalizar acceso",
+    "sent": "Enlace enviado a {{email}}.",
+    "noCompanies": "Ninguna empresa.",
+    "missing": "No fue posible cargar las empresas."
+  },
+  "visits": {
+    "as": "Abrir como {{name}}",
+    "title": "Abrir como {{name}}",
+    "text": "La aplicación se abre en una nueva pestaña, tal como la ve este usuario. Su acceso no se interrumpe.",
+    "permission": "Permiso",
+    "see": "Solo ver",
+    "change": "Ver y modificar",
+    "seeText": "No se puede crear, modificar ni eliminar nada.",
+    "changeText": "Los cambios constan en el historial de la empresa como hechos por soporte en nombre de {{name}}. Contraseña, equipo, pagos e integraciones siguen sin estar disponibles.",
+    "reason": "Motivo",
+    "reasonHint": "Ej.: solicitud sobre el informe",
+    "ends_one": "Termina después de {{count}} minuto. El acceso queda registrado y consta en el historial de la empresa.",
+    "ends_other": "Termina después de {{count}} minutos. El acceso queda registrado y consta en el historial de la empresa.",
+    "open": "Abrir {{app}}",
+    "noTab": "El navegador bloqueó la nueva pestaña. Permita las ventanas emergentes en este sitio e intente nuevamente.",
+    "list": "Accesos en nombre del usuario",
+    "listTip": "Cada vez que alguien abrió la aplicación como este usuario, y el motivo.",
+    "none": "Ningún acceso registrado.",
+    "now": "en curso",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "allow": "Permitir abrir como usuario",
+    "allowTip": "Los administradores del backoffice pueden abrir esta aplicación como uno de sus usuarios, siempre con un motivo y por hasta 30 minutos. Al desactivarlo, los accesos en curso finalizan."
+  },
+  "companies": {
+    "title": "Empresas",
+    "one": "Empresa",
+    "totals": {
+      "companies": "Empresas",
+      "people": "Usuarios",
+      "active_people": "Activos en 30 días",
+      "services": "Servicios",
+      "services_by_ai": "Registrados con IA"
+    },
+    "search": "Buscar por nombre o CNPJ",
+    "none": "Ninguna empresa encontrada.",
+    "people_one": "{{count}} usuario",
+    "people_other": "{{count}} usuarios",
+    "aiCost": "IA en 30 días: {{cost}}",
+    "suspended": "Suspendida",
+    "plan": "Plan",
+    "noPlan": "Sin plan",
+    "month": "Servicios en el mes",
+    "ai": "IA en 30 días",
+    "roles": {
+      "admin": "Administrador",
+      "manager": "Acceso total",
+      "staff": "Acceso restringido"
+    },
+    "member": "{{role}} · Último acceso el {{date}}",
+    "planAndCredits": "Plan y créditos",
+    "ownRules": "Créditos y extracto",
+    "ownRulesText": "Ajustar créditos y límites solo de esta empresa",
+    "suspendOne": "Suspender empresa",
+    "suspendNamed": "¿Suspender {{name}}?",
+    "suspendText": "Los usuarios dejan de abrir la empresa. No se elimina ningún dato.",
+    "goBack": "Empresa suspendida",
+    "goBackText": "Los usuarios no abren la empresa hasta su reactivación."
+  },
+  "quality": {
+    "title": "Calidad de la IA",
+    "tip": "Promedio de todas las empresas en los últimos 30 días.",
+    "none": "Ningún uso registrado.",
+    "untouched": "Sin correcciones",
+    "time": "Tiempo de respuesta",
+    "failed": "Fallas",
+    "costEach": "Costo por solicitud",
+    "corrected": "Campos más corregidos",
+    "timesOf": "{{times}} de {{read}}",
+    "byModel": "Por modelo",
+    "models_one": "{{count}} modelo en uso",
+    "models_other": "{{count}} modelos en uso",
+    "tasks": {
+      "capture": "Lectura",
+      "assistant": "Asistente"
+    },
+    "metrics": {
+      "calls": "Solicitudes",
+      "cost": "Costo",
+      "costEach": "Costo por solicitud",
+      "half": "Tiempo, mediana",
+      "slow": "Tiempo, 95%",
+      "speed": "Tokens por segundo",
+      "failed": "Fallas",
+      "fallback": "Modelo de reserva"
+    }
+  },
+  "uploads": {
+    "title": "Límites de envío",
+    "tip": "Se aplican a todas las empresas. El audio que supere la duración máxima se corta. Los cambios se aplican en hasta 15 segundos.",
+    "short_audio": "Audio corto, hasta (segundos)",
+    "longest_audio": "Duración máxima del audio (segundos)",
+    "photo_mb": "Tamaño máximo de la foto (MB)",
+    "files": "Archivos por envío",
+    "mcp_daily": "Consultas de integraciones por día, por empresa",
+    "between": "Ingrese un valor de {{least}} a {{most}}.",
+    "shortIsLonger": "Debe ser menor o igual a la duración máxima.",
+    "save": "Guardar límites de envío"
+  },
+  "metered": {
+    "title": "Cobro por consumo",
+    "tip": "Valor cobrado: mínimo + costo del modelo × cotización del dólar × multiplicador, redondeado hacia arriba. Cada crédito vale un centavo. Los usuarios de la aplicación no ven estos números.",
+    "rate": "Cotización del dólar",
+    "times": "Multiplicador del costo",
+    "minimum": "Mínimo por uso",
+    "step": "Redondear a múltiplos de",
+    "most": "Máximo por uso",
+    "example": "Un uso que cuesta {{cost}} se cobra {{price}}.",
+    "wrong": "Verifique los valores del cobro por consumo."
   }
 }

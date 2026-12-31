@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { type Request, call } from "./api";
 import { accessOf } from "./access";
+import { durationOf } from "./duration";
 import type { Draft } from "./logins";
 import type {
   AiQuality,
@@ -164,7 +165,7 @@ export const useLoginChanges = (app: string) =>
 
 export const useChangeLogins = (app: string) =>
   useSend<Draft>(
-    ({ redirects, access, ...rest }) => [
+    ({ redirects, access, duration, ...rest }) => [
       at(app, "logins"),
       {
         method: "PUT",
@@ -172,6 +173,7 @@ export const useChangeLogins = (app: string) =>
           ...rest,
           redirects: redirects.filter((one) => one.trim()),
           ...(access && { access: accessOf(access) }),
+          ...(duration && { duration: durationOf(duration) }),
         },
       },
     ],

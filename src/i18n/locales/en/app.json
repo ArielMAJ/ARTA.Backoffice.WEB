@@ -284,7 +284,8 @@
       "account_left": "Account logged out",
       "password_sent": "New password link sent",
       "visits_on": "Opening as a user turned on",
-      "visits_off": "Opening as a user turned off"
+      "visits_off": "Opening as a user turned off",
+      "duration": "Login duration updated"
     },
     "stop": "Suspend access",
     "stopText": "Prevents all logins to the app. Accounts and settings are preserved.",
@@ -634,5 +635,38 @@
     "most": "Maximum per use",
     "example": "A use that costs {{cost}} is charged {{price}}.",
     "wrong": "Check the values of the charge by consumption."
+  },
+  "duration": {
+    "title": "Login duration",
+    "idle": "Without using the app",
+    "idleHint": "After that, it asks to log in again.",
+    "longest": "At most",
+    "longestHint": "Even when used every day.",
+    "unitOf": "{{label}}: unit",
+    "units": {
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
+    },
+    "places": "Devices at the same time",
+    "many": "Many",
+    "one": "Only one",
+    "placesHint": "With only one, logging in on another device closes the one before.",
+    "whoIsIn": "Who is already in keeps the old maximum until they log in again. The time without use changes at once.",
+    "endsAll": "When you save, every user of this app will be logged out and will log in again once.",
+    "wrongIdle": "Use from 5 minutes to 90 days.",
+    "wrongLongest": "Use up to 365 days.",
+    "tooShort": "It has to be longer than the time without use.",
+    "long": {
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
+    "saidMany": "{{idle}} without use, at most {{longest}}, many devices",
+    "saidOne": "{{idle}} without use, at most {{longest}}, only one device",
+    "change": "Before: {{before}}. Now: {{after}}."
   }
 }

@@ -18,10 +18,12 @@ import {
   comesBack,
 } from "@/lib/logins";
 import { problemOf } from "@/lib/access";
+import { changeOf, problemsOf } from "@/lib/duration";
 import { useDraft } from "@/lib/draft";
 import { useTheme } from "@/lib/theme";
 import type { LoginChange, LoginMethod, Logins, NewKeys } from "@/lib/types";
 import { ShowOnce } from "./Keys";
+import { LoginDuration, useSaysDuration } from "./LoginDuration";
 import { WhoGetsIn } from "./WhoGetsIn";
 import { Reveal } from "./motion";
 import {
@@ -70,8 +72,12 @@ export function LoginsPart({
   const [draft, setDraft] = useDraft(`logins.${app}`, saved);
   const set = (next: Partial<Draft>) => setDraft({ ...draft, ...next });
   const isChanged = JSON.stringify(draft) !== JSON.stringify(saved);
+  const { duration } = draft;
+  const wrong = duration && problemsOf(duration);
   const problem = draft.methods.length
-    ? draft.access && problemOf(draft.access)
+    ? ((draft.access && problemOf(draft.access)) ??
+      wrong?.idle ??
+      wrong?.longest)
     : ("logins.chooseOne" as const);
   const hasArta = draft.methods.includes("arta");
   const names = SOON.filter((one) => !logins.ready.includes(one)).map((one) =>
@@ -128,6 +134,17 @@ export function LoginsPart({
               draft.methods.includes("password") ? (logins.online ?? 0) : null
             }
             onChange={(access) => set({ access })}
+          />
+        )}
+        {/* One that only asks who the person is keeps its own logins */}
+        {duration && draft.methods.includes("password") && (
+          <LoginDuration
+            duration={duration}
+            isChanged={
+              JSON.stringify(duration) !== JSON.stringify(saved.duration)
+            }
+            changesPlaces={duration.one_login !== saved.duration?.one_login}
+            onChange={(next) => set({ duration: next })}
           />
         )}
         <View style={{ gap: 12 }}>
@@ -266,6 +283,7 @@ function History({ app }: { app: string }) {
                         .join(", ")}`}
                     {ABOUT_SOMEONE.has(what) && `: ${detail}`}
                   </Text>
+                  {what === "duration" && <DurationChange detail={detail} />}
                   <Text kind="small" tone="muted">
                     {t("logins.byAndWhen", {
                       who: by || t("logins.someone"),
@@ -281,6 +299,19 @@ function History({ app }: { app: string }) {
         }
       </Fetched>
     </Panel>
+  );
+}
+
+function DurationChange({ detail }: { detail: string }) {
+  const { t } = useTranslation();
+  const says = useSaysDuration();
+  const change = changeOf(detail);
+  if (!change) return null;
+  const [before, after] = change.map(says);
+  return (
+    <Text kind="small" tone="muted">
+      {t("duration.change", { before, after })}
+    </Text>
   );
 }
 

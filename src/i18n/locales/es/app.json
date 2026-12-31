@@ -284,7 +284,8 @@
       "account_left": "Acceso de la cuenta finalizado",
       "password_sent": "Enlace de nueva contraseña enviado",
       "visits_on": "Apertura como usuario activada",
-      "visits_off": "Apertura como usuario desactivada"
+      "visits_off": "Apertura como usuario desactivada",
+      "duration": "Duración del inicio de sesión actualizada"
     },
     "stop": "Suspender acceso",
     "stopText": "Impide todo acceso a la aplicación. Las cuentas y la configuración se conservan.",
@@ -634,5 +635,38 @@
     "most": "Máximo por uso",
     "example": "Un uso que cuesta {{cost}} se cobra {{price}}.",
     "wrong": "Verifique los valores del cobro por consumo."
+  },
+  "duration": {
+    "title": "Duración del inicio de sesión",
+    "idle": "Sin usar la app",
+    "idleHint": "Después, pide iniciar sesión de nuevo.",
+    "longest": "Como máximo",
+    "longestHint": "Aunque se use todos los días.",
+    "unitOf": "{{label}}: unidad",
+    "units": {
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Días"
+    },
+    "places": "Dispositivos al mismo tiempo",
+    "many": "Varios",
+    "one": "Solo uno",
+    "placesHint": "Con solo uno, entrar en otro dispositivo cierra el anterior.",
+    "whoIsIn": "Quien ya entró mantiene el máximo anterior hasta volver a entrar. El tiempo sin uso cambia de inmediato.",
+    "endsAll": "Al guardar, todos los usuarios de esta aplicación serán desconectados y volverán a entrar una vez.",
+    "wrongIdle": "Use de 5 minutos a 90 días.",
+    "wrongLongest": "Use hasta 365 días.",
+    "tooShort": "Debe ser mayor que el tiempo sin uso.",
+    "long": {
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días"
+    },
+    "saidMany": "{{idle}} sin uso, como máximo {{longest}}, varios dispositivos",
+    "saidOne": "{{idle}} sin uso, como máximo {{longest}}, solo un dispositivo",
+    "change": "Antes: {{before}}. Ahora: {{after}}."
   }
 }

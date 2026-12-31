@@ -22,7 +22,7 @@ flowchart TB
     apps --> companies["/apps/id/companies<br>only of an app that has them"]
     companies --> company["/apps/id/companies/id<br>its people, its use, suspend"]
     company --- person
-    apps --> logins["/apps/id/logins<br>types of login, who gets in, how many"]
+    apps --> logins["/apps/id/logins<br>types of login, who gets in, how many, how long"]
     apps --> features["/apps/id/features"]
     apps --> credits["/apps/id/credits<br>use, cost, quality of the AI, accounts, rules"]
     apps --> plans["/apps/id/plans<br>prices, limits, coupons, who pays"]

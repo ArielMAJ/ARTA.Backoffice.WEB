@@ -1,11 +1,12 @@
 import { type AccessDraft, accessDraft } from "./access";
+import { type DurationDraft, durationDraft } from "./duration";
 import type { LoginMethod, Logins } from "./types";
 
 /** What can be changed, as it is being written */
 export type Draft = Pick<
   Logins,
   "name" | "url" | "methods" | "redirects" | "login_url"
-> & { access?: AccessDraft };
+> & { access?: AccessDraft; duration?: DurationDraft };
 
 /** Not ready in ARTA.SSO yet. When one is, it says so, and it appears by itself */
 export const SOON: LoginMethod[] = ["google", "github", "apple"];
@@ -22,6 +23,7 @@ export const draftOf = ({
   redirects,
   login_url,
   access,
+  duration,
 }: Logins): Draft => ({
   name,
   url,
@@ -29,6 +31,7 @@ export const draftOf = ({
   redirects,
   login_url,
   access: access && accessDraft(access),
+  duration: duration && durationDraft(duration),
 });
 
 /** Where the apps of ARTA receive who comes back from the login */

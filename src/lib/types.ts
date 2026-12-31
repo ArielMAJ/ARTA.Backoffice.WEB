@@ -50,11 +50,22 @@ export interface Logins {
   login_url: string;
   /** Missing with an older ARTA.SSO, as the counts */
   access?: Access;
+  /** How long each login works. Missing with an older ARTA.SSO */
+  duration?: Duration;
   /** If who takes care of the platform can open it as one of its users */
   allows_visits?: boolean;
   accounts?: number;
   /** People with a login that works now */
   online?: number;
+}
+
+export interface Duration {
+  /** Without using the app */
+  idle_minutes: number;
+  /** Even using it every day */
+  max_minutes: number;
+  /** Logging in somewhere else ends the one before */
+  one_login: boolean;
 }
 
 export interface LoginChange {
@@ -73,7 +84,9 @@ export interface LoginChange {
     | "account_left"
     | "password_sent"
     | "visits_on"
-    | "visits_off";
+    | "visits_off"
+    | "duration";
+  /** Of a duration, what it was and what it is: `30 480 1 > 43200 129600 0` */
   detail: string;
   /** Empty when the account doesn't exist anymore */
   by: string;

@@ -289,7 +289,8 @@
       "account_left": "Acesso da conta encerrado",
       "password_sent": "Link de nova senha enviado",
       "visits_on": "Abertura como usuário ativada",
-      "visits_off": "Abertura como usuário desativada"
+      "visits_off": "Abertura como usuário desativada",
+      "duration": "Duração do login atualizada"
     },
     "stop": "Suspender acesso",
     "stopText": "Impede qualquer acesso ao aplicativo. Contas e configurações são mantidas.",
@@ -639,5 +640,38 @@
     "most": "Máximo por uso",
     "example": "Um uso que custa {{cost}} é cobrado por {{price}}.",
     "wrong": "Verifique os valores da cobrança pelo consumo."
+  },
+  "duration": {
+    "title": "Duração do login",
+    "idle": "Sem usar o app",
+    "idleHint": "Depois disso, pede login de novo.",
+    "longest": "No máximo",
+    "longestHint": "Mesmo usando todos os dias.",
+    "unitOf": "{{label}}: unidade",
+    "units": {
+      "minutes": "Minutos",
+      "hours": "Horas",
+      "days": "Dias"
+    },
+    "places": "Aparelhos ao mesmo tempo",
+    "many": "Vários",
+    "one": "Só um",
+    "placesHint": "Com só um, entrar em outro aparelho fecha o anterior.",
+    "whoIsIn": "Quem já entrou continua com o máximo antigo até entrar de novo. O tempo sem uso muda na hora.",
+    "endsAll": "Ao salvar, todos os usuários deste aplicativo serão desconectados e entrarão de novo uma vez.",
+    "wrongIdle": "Use de 5 minutos a 90 dias.",
+    "wrongLongest": "Use até 365 dias.",
+    "tooShort": "Precisa ser maior que o tempo sem uso.",
+    "long": {
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias"
+    },
+    "saidMany": "{{idle}} sem uso, no máximo {{longest}}, vários aparelhos",
+    "saidOne": "{{idle}} sem uso, no máximo {{longest}}, só um aparelho",
+    "change": "Antes: {{before}}. Agora: {{after}}."
   }
 }
